@@ -11,15 +11,16 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --bg:#0a0a0a; --s1:#131313; --s2:#1a1a1a; --line:rgba(242,240,236,.16); --linedim:rgba(242,240,236,.08);
-  --tx:#f2f0ec; --mu:#8f8c85; --ink:#0a0a0a;
+  --bg:#060606; --s1:#101010; --s2:#181818; --line:rgba(240,238,233,.18); --linedim:rgba(240,238,233,.09);
+  --tx:#f0eee9; --mu:#8b8880; --ink:#060606;
   --serif:"Playfair Display",Georgia,"Times New Roman",serif;
   --mono:"Space Mono",ui-monospace,Menlo,Consolas,monospace;
+  --arch:340px 340px 0 0;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
 html{background:var(--bg)}
 body{background:var(--bg);color:var(--tx);font:400 15px/1.55 var(--serif);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.05;
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.06;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block}
@@ -27,14 +28,16 @@ img{display:block}
 .serif{font-family:var(--serif)}
 .mu{color:var(--mu)} .sm{font-size:12px}
 .num{font-variant-numeric:tabular-nums lining-nums;font-family:var(--mono)}
-.microlbl{font:700 10px/1.4 var(--mono);letter-spacing:.28em;text-transform:uppercase;color:var(--mu)}
+.microlbl{font:700 9px/1.5 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--mu)}
+.microlbl::before{content:"[";margin-right:.5em;color:var(--tx)}
+.microlbl::after{content:"]";margin-left:.5em;color:var(--tx)}
 
 .glass{background:var(--s1);border:1px solid var(--line)}
 
 /* ---------- шапка ---------- */
 #hd{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;
-  background:rgba(10,10,10,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
-.hl{display:flex;align-items:center;gap:4px}.hr{display:flex;align-items:center;gap:4px}
+  background:rgba(6,6,6,.85);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.hl{display:flex;align-items:center;gap:4px}.hr{display:flex;align-items:center;gap:2px}
 .brand{display:flex;align-items:center;gap:10px;user-select:none;cursor:pointer;padding:2px 0}
 .brand .em{width:20px;height:20px;flex:none}
 .brand .lg{height:20px;width:auto}
@@ -47,7 +50,8 @@ img{display:block}
 .ic.bump{animation:bump .45s}
 @keyframes bump{40%{transform:scale(1.25)}}
 .sr{display:flex;flex-direction:column;align-items:flex-end;margin-right:8px;line-height:1.25}
-.sr .microlbl{letter-spacing:.18em;font-size:8px}
+.sr .microlbl{letter-spacing:.16em;font-size:8px}
+.sr .microlbl::before,.sr .microlbl::after{content:""}
 .sr b{font:700 12px/1.3 var(--mono);color:var(--mu)}
 .sr b.hot{color:var(--tx)}
 
@@ -57,75 +61,82 @@ img{display:block}
 @keyframes viewIn{from{opacity:0;transform:translateY(10px)}}
 
 /* ---------- обложка ---------- */
-.cover{position:relative;margin:14px -16px 0;min-height:80vh;overflow:hidden;
-  display:flex;flex-direction:column;justify-content:flex-end;padding:80px 20px 26px;border-bottom:1px solid var(--line)}
-.rays{position:absolute;left:50%;top:-8%;width:150vmax;height:150vmax;transform:translateX(-50%);pointer-events:none;opacity:.35;
-  background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(242,240,236,.06) 0deg 4deg,transparent 4deg 15deg);
-  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0%,transparent 40%);
-  mask-image:radial-gradient(circle at 50% 50%,#000 0%,transparent 40%);
-  animation:rayspin 100s linear infinite}
+.cover{position:relative;margin:0 -16px;min-height:84vh;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;padding:90px 22px 34px;
+  background:radial-gradient(90% 55% at 50% 0%,#141414,transparent 60%)}
+.rays{position:absolute;left:50%;top:-10%;width:160vmax;height:160vmax;transform:translateX(-50%);pointer-events:none;opacity:.5;
+  background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(240,238,233,.05) 0deg 4deg,transparent 4deg 14deg);
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0%,transparent 38%);
+  mask-image:radial-gradient(circle at 50% 50%,#000 0%,transparent 38%);
+  animation:rayspin 110s linear infinite}
 @keyframes rayspin{to{transform:translateX(-50%) rotate(360deg)}}
-.cover .halo{position:absolute;left:50%;top:10%;width:320px;height:320px;transform:translateX(-50%);pointer-events:none;
-  background:radial-gradient(circle,rgba(242,240,236,.09),transparent 62%);animation:breathe 7s ease-in-out infinite}
-@keyframes breathe{50%{opacity:.55;transform:translateX(-50%) scale(1.08)}}
-.cover .wmback{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);font:italic 900 34vw/0.8 var(--serif);letter-spacing:-.05em;
-  color:transparent;-webkit-text-stroke:1px rgba(242,240,236,.1);pointer-events:none;user-select:none;white-space:nowrap}
-.cgem{position:absolute;left:50%;top:12%;width:84px;height:84px;transform:translateX(-50%);cursor:pointer;transition:transform .3s;z-index:2}
+.scan{position:absolute;left:0;right:0;top:0;height:1px;background:rgba(240,238,233,.55);opacity:0;pointer-events:none;animation:scan 8s linear infinite}
+@keyframes scan{0%,72%{opacity:0;top:0}74%{opacity:.8}92%{opacity:.5;top:100%}94%,100%{opacity:0;top:100%}}
+.cgem{position:absolute;left:50%;top:11%;width:88px;height:88px;transform:translateX(-50%);cursor:pointer;transition:transform .3s;z-index:2}
 .cgem:active{transform:translateX(-50%) scale(.92)}
-.cgem img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 24px rgba(242,240,236,.35))}
-.stamp{position:absolute;z-index:3;padding:8px 12px;border:1px solid var(--tx);color:var(--tx);
-  font:700 9px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;background:rgba(10,10,10,.55)}
-.stamp.s1{top:20%;right:6%;transform:rotate(6deg)}
-.stamp.s2{top:31%;left:5%;transform:rotate(-7deg);border-color:rgba(242,240,236,.35);color:var(--mu)}
-.stamp.s3{bottom:44%;right:7%;transform:rotate(-4deg);border-style:dashed}
-.cover .wm{position:relative;z-index:1;text-align:left}
-.cover .wm .covey{display:block;font:700 10px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--mu);margin-bottom:14px}
-.cover .wm h1{font:italic 800 clamp(42px,12.5vw,76px)/1.02 var(--serif);letter-spacing:-.01em}
+.cgem img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 26px rgba(240,238,233,.4))}
+.stamp{position:absolute;z-index:3;padding:8px 12px;background:var(--tx);color:var(--ink);
+  font:700 9px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;box-shadow:4px 4px 0 rgba(240,238,233,.14)}
+.stamp.s1{top:19%;right:6%;transform:rotate(5deg)}
+.stamp.s2{top:30%;left:5%;transform:rotate(-6deg)}
+.stamp.s3{bottom:42%;right:8%;transform:rotate(-3deg)}
+.cover .wm{position:relative;z-index:1}
+.cover .wm .covey{display:block;font:700 9px/1.6 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--mu);margin-bottom:16px}
+.cover .wm .covey::before{content:"[";margin-right:.5em}.cover .wm .covey::after{content:"]";margin-left:.5em}
+.cover .wm h1{font:italic 800 clamp(44px,13vw,80px)/1 var(--serif);letter-spacing:-.015em}
+.gl{position:relative;display:inline-block;animation:gl 5s infinite steps(1)}
+@keyframes gl{
+  0%,90%{text-shadow:none;transform:none;clip-path:none}
+  91%{text-shadow:3px 0 var(--tx),-3px 0 var(--tx);transform:translateX(3px) skewX(4deg)}
+  93%{text-shadow:-4px 0 var(--tx),4px 0 var(--tx);transform:translateX(-3px) skewX(-3deg);clip-path:inset(20% 0 40% 0)}
+  95%{text-shadow:2px 0 var(--tx);transform:none;clip-path:inset(60% 0 10% 0)}
+  97%{text-shadow:none;clip-path:none}}
 .cover .wm p{margin:18px 0 0;max-width:320px;color:var(--mu);font-size:15px;font-style:italic}
-.cover .wm p b{color:var(--tx);font-weight:600}
-.cta{margin-top:28px;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:19px 22px;
-  background:var(--tx);color:var(--ink);font:700 12px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;transition:opacity .15s}
-.cta:active{opacity:.82}
+.cta{margin-top:28px;position:relative;z-index:1;display:inline-flex;align-items:center;gap:12px;padding:18px 30px;
+  background:var(--tx);color:var(--ink);font:700 11px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;transition:transform .15s;box-shadow:6px 6px 0 rgba(240,238,233,.15)}
+.cta:active{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(240,238,233,.15)}
 .cta svg{width:15px;height:15px;stroke-width:2.2}
-.cta.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}
-.cover .cnt2{position:relative;z-index:1;display:flex;justify-content:flex-start;gap:16px;margin-top:16px;
-  font:700 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mu)}
-.cover .cnt2 b{color:var(--tx)}
+.cta.ghost{background:transparent;color:var(--tx);border:1px solid var(--line);box-shadow:none}
+.gh{position:relative;z-index:1;margin-top:22px;font:italic 500 15px/1.5 var(--serif);color:rgba(240,238,233,.14);cursor:pointer;transition:color .6s;max-width:300px;text-align:left}
+.gh.rev{color:rgba(240,238,233,.9)}
 
-/* ---------- бегущая лента (инверсия) ---------- */
-.tick{margin:0 -16px;overflow:hidden;border-block:1px solid var(--line);padding:11px 0;white-space:nowrap;background:var(--tx)}
-.tick div{display:inline-block;animation:mq 30s linear infinite;font:700 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
-.tick span{margin:0 16px}
-.tick span::after{content:"·";margin-left:32px}
+/* рваная грань */
+.tear{height:16px;margin:0 -16px;background:var(--tx);
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='16' viewBox='0 0 400 16'><path d='M0 16 L0 10 L14 13 L30 6 L48 12 L66 4 L84 11 L102 7 L120 13 L138 5 L156 12 L174 8 L192 14 L210 6 L228 11 L246 4 L264 12 L282 8 L300 13 L318 5 L336 11 L354 7 L372 12 L390 6 L400 10 L400 16 Z' fill='%23000'/></svg>") repeat-x top/400px 16px;
+  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='16' viewBox='0 0 400 16'><path d='M0 16 L0 10 L14 13 L30 6 L48 12 L66 4 L84 11 L102 7 L120 13 L138 5 L156 12 L174 8 L192 14 L210 6 L228 11 L246 4 L264 12 L282 8 L300 13 L318 5 L336 11 L354 7 L372 12 L390 6 L400 10 L400 16 Z' fill='%23000'/></svg>") repeat-x top/400px 16px}
+
+/* ---------- бегущая лента ---------- */
+.tick{overflow:hidden;margin:0 -16px;padding:13px 0;white-space:nowrap;background:var(--bg)}
+.tick div{display:inline-block;animation:mq 34s linear infinite;font:700 11px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;color:var(--tx)}
+.tick span{margin:0 18px}
+.tick span::after{content:"✕";margin-left:36px;color:var(--mu)}
 @keyframes mq{to{transform:translateX(-50%)}}
 
-.chips{display:flex;gap:0;overflow-x:auto;margin:26px -16px 0;padding:0 16px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+/* ---------- чипы ---------- */
+.chips{display:flex;gap:10px;overflow-x:auto;margin:30px -16px 0;padding:0 16px 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;padding:12px 16px;border-right:1px solid var(--line);color:var(--mu);font:700 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;transition:.15s}
-.chip:first-child{border-left:1px solid var(--line)}
-.chip.on{background:var(--tx);color:var(--ink)}
+.chip{flex:none;padding:11px 18px;border:1px solid var(--line);color:var(--mu);font:700 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;transition:.15s;background:var(--bg)}
+.chip.on{background:var(--tx);color:var(--ink);border-color:var(--tx);box-shadow:4px 4px 0 rgba(240,238,233,.12)}
 
-.sechead{margin:44px 0 6px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.sechead .l .microlbl{display:block;margin-bottom:10px}
-.sechead h2{font:italic 700 clamp(30px,8vw,40px)/1.05 var(--serif)}
-.sechead .n{font:700 12px/1 var(--mono);color:var(--mu);letter-spacing:.15em;padding-bottom:6px;white-space:nowrap}
+/* ---------- витрина ---------- */
+.sechead{margin:44px 0 8px;position:relative}
+.sechead .big{position:absolute;right:-6px;top:-34px;font:italic 900 92px/1 var(--serif);color:transparent;-webkit-text-stroke:1px rgba(240,238,233,.12);pointer-events:none;user-select:none}
+.sechead h2{font:italic 700 clamp(32px,8.5vw,44px)/1.02 var(--serif);margin-top:10px}
 
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 14px;margin-top:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:30px 14px;margin-top:26px}
 .card{position:relative;animation:rise .55s both;animation-delay:calc(var(--i,0)*50ms);cursor:pointer}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
-.ph{position:relative;aspect-ratio:4/5;overflow:hidden;display:grid;place-items:center;
-  background:linear-gradient(rgba(10,10,10,.55),rgba(10,10,10,.55)),url("emb_white.svg") center/28% no-repeat,linear-gradient(160deg,#191919,#0d0d0d)}
-.ph::after{content:"";position:absolute;inset:0;border:1px solid var(--linedim);pointer-events:none;transition:border-color .2s}
-.card:active .ph::after{border-color:rgba(242,240,236,.4)}
+.ph{position:relative;aspect-ratio:4/5;border-radius:var(--arch);overflow:hidden;display:grid;place-items:center;
+  background:linear-gradient(rgba(6,6,6,.5),rgba(6,6,6,.5)),url("emb_white.svg") center/30% no-repeat,#131313;
+  border:1px solid var(--line);transition:transform .2s}
+.card:active .ph{transform:scale(.98)}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.card .idx{position:absolute;top:8px;left:8px;z-index:2;padding:4px 7px;background:var(--ink);border:1px solid var(--line);
-  font:700 9px/1 var(--mono);letter-spacing:.1em;color:var(--mu)}
-.card .nm{margin-top:12px;font:600 16px/1.25 var(--serif);letter-spacing:.02em}
-.card .pr{font-family:var(--mono);font-weight:700;margin-top:5px;font-size:13px;letter-spacing:.04em}
+.card .nm{margin-top:13px;font:600 16px/1.25 var(--serif);letter-spacing:.02em}
+.card .pr{font-family:var(--mono);font-weight:700;margin-top:5px;font-size:12px;letter-spacing:.05em}
 .card .pr s{color:var(--mu);font-weight:400;margin-left:7px}
-.tag{position:absolute;top:34px;left:8px;z-index:2;padding:5px 8px;border:1px solid var(--tx);color:var(--tx);background:rgba(10,10,10,.6);
-  font:700 8px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;transform:rotate(-3deg)}
-.heart{position:absolute;top:8px;right:8px;z-index:2;width:32px;height:32px;display:grid;place-items:center;background:rgba(10,10,10,.65);border:1px solid var(--line)}
+.tag{position:absolute;top:12px;left:50%;transform:translateX(-50%) rotate(-2deg);z-index:2;padding:6px 10px;background:var(--tx);color:var(--ink);
+  font:700 8px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
+.heart{position:absolute;top:12px;right:10px;z-index:2;width:32px;height:32px;display:grid;place-items:center;background:rgba(6,6,6,.6);border:1px solid var(--line);border-radius:50%}
 .heart svg{width:15px;height:15px;stroke:var(--tx);transition:.2s}
 .heart.on{background:var(--tx)}
 .heart.on svg{fill:var(--ink);stroke:var(--ink);animation:pop .35s}
@@ -135,8 +146,8 @@ img{display:block}
 .empty .emk{display:block;width:40px;height:40px;margin:0 auto 18px;opacity:.85}
 .empty .emk img{display:block;width:100%;height:100%;object-fit:contain}
 .empty b{display:block;font:italic 700 30px/1.1 var(--serif);color:var(--tx);margin-bottom:8px}
-.empty .mk{font:700 10px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;margin-bottom:14px}
-.sk{aspect-ratio:4/5;background:linear-gradient(100deg,var(--s1) 30%,var(--s2) 50%,var(--s1) 70%);background-size:200% 100%;animation:shim 1.4s infinite}
+.empty .mk{font:700 9px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;margin-bottom:14px}
+.sk{aspect-ratio:4/5;border-radius:var(--arch);background:linear-gradient(100deg,var(--s1) 30%,var(--s2) 50%,var(--s1) 70%);background-size:200% 100%;animation:shim 1.4s infinite}
 @keyframes shim{to{background-position:-200% 0}}
 
 .rowh{display:flex;gap:14px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
@@ -145,38 +156,40 @@ img{display:block}
 .mini .nm{font:600 14px/1.25 var(--serif);margin-top:9px}
 .mini .pr{font-family:var(--mono);font-size:11px;font-weight:700;margin-top:3px;letter-spacing:.04em}
 
-.ft{margin:64px -16px 0;padding:0 0 10px;background:var(--tx);color:var(--ink)}
-.ft .ftin{padding:34px 20px 8px;text-align:left}
-.ft .fl{height:22px;width:auto;margin:0 0 16px}
-.ft .fq{font:italic 600 19px/1.35 var(--serif)}
-.ft .fr{display:flex;justify-content:space-between;margin-top:22px;padding-top:14px;border-top:1px solid rgba(10,10,10,.25);
-  font:700 9px/1.5 var(--mono);letter-spacing:.22em;text-transform:uppercase;opacity:.75}
+/* ---------- подвал ---------- */
+.ft{margin:70px -16px 0;padding:0 0 12px;border-top:1px solid var(--line)}
+.ft .fbig{font:italic 900 clamp(64px,19vw,120px)/1 var(--serif);letter-spacing:-.03em;text-align:center;color:transparent;-webkit-text-stroke:1px rgba(240,238,233,.2);padding:34px 0 10px;user-select:none}
+.ft .fq{text-align:center;font:italic 500 17px/1.4 var(--serif);color:var(--mu);padding:0 20px}
+.ft .fr{display:flex;justify-content:space-between;margin:26px 16px 0;padding-top:14px;border-top:1px solid var(--linedim);
+  font:700 8px/1.5 var(--mono);letter-spacing:.26em;text-transform:uppercase;color:var(--mu)}
 
 /* ---------- вещь ---------- */
 .pwrap{position:relative}
-.pghost{position:absolute;top:-30px;right:-8px;z-index:0;font:italic 900 120px/.9 var(--serif);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px rgba(242,240,236,.16);pointer-events:none;user-select:none}
-.gwrap{position:relative;margin-top:40px;overflow:hidden;z-index:1}
-.gwrap .heart{top:10px;right:10px}
-.gwrap .tag{top:10px;left:10px;transform:none}
+.pghost{position:absolute;top:-24px;right:-4px;z-index:0;font:italic 900 110px/.9 var(--serif);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px rgba(240,238,233,.18);pointer-events:none;user-select:none}
+.gwrap{position:relative;margin-top:38px;z-index:1}
+.gwrap .heart{top:14px;right:14px}
+.gwrap .tag{left:14px;right:auto;transform:rotate(-2deg)}
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .gal::-webkit-scrollbar{display:none}
 .gal .ph{flex:none;width:100%;scroll-snap-align:center}
-.cnt{position:absolute;right:10px;bottom:10px;z-index:2;padding:5px 9px;background:rgba(10,10,10,.7);border:1px solid var(--line);font:700 10px/1 var(--mono);letter-spacing:.1em}
-.dots{display:flex;justify-content:center;gap:0;margin-top:12px}
-.dots i{width:22px;height:2px;background:var(--mu);opacity:.35;transition:.25s;margin:0 2px}
+.cnt{position:absolute;right:14px;bottom:14px;z-index:2;padding:6px 10px;background:rgba(6,6,6,.7);border:1px solid var(--line);font:700 10px/1 var(--mono);letter-spacing:.1em}
+.dots{display:flex;justify-content:center;gap:0;margin-top:14px}
+.dots i{width:26px;height:2px;background:var(--mu);opacity:.3;transition:.25s;margin:0 2px}
 .dots i.on{background:var(--tx);opacity:1}
-.pname{font:800 clamp(32px,9vw,42px)/1.05 var(--serif);margin-top:18px;letter-spacing:.01em}
-.ptype{margin-top:8px;font:700 10px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--mu)}
-.pprice{font-family:var(--mono);font-weight:700;font-size:17px;margin-top:16px;letter-spacing:.03em}
-.pprice s{font-weight:400;font-size:13px;color:var(--mu);margin-left:9px}
-.pdesc{color:var(--mu);margin-top:14px;font-size:15px;font-style:italic;line-height:1.6}
-.lbl{display:flex;justify-content:space-between;align-items:center;margin:28px 0 12px;font:700 10px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;color:var(--mu)}
-.lbl b{color:var(--tx);font-weight:700;letter-spacing:.06em;text-transform:none;font-size:13px;margin-left:8px;font-family:var(--serif)}
+.pname{font:800 clamp(32px,9vw,44px)/1.04 var(--serif);margin-top:20px;letter-spacing:.005em}
+.ptype{margin-top:9px;font:700 9px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;color:var(--mu)}
+.pprice{font-family:var(--mono);font-weight:700;font-size:16px;margin-top:18px;letter-spacing:.04em}
+.pprice s{font-weight:400;font-size:12px;color:var(--mu);margin-left:9px}
+.pdesc{color:var(--mu);margin-top:15px;font-size:15px;font-style:italic;line-height:1.6;max-width:420px}
+.gh2{margin-top:20px;font:italic 500 14px/1.55 var(--serif);color:rgba(240,238,233,.16);cursor:pointer;transition:color .6s;max-width:340px}
+.gh2.rev{color:rgba(240,238,233,.9)}
+.lbl{display:flex;justify-content:space-between;align-items:center;margin:30px 0 12px}
+.lbl b{color:var(--tx);font-weight:600;letter-spacing:.04em;text-transform:none;font-size:14px;margin-left:8px;font-family:var(--serif)}
 .lbl button{color:var(--tx);letter-spacing:.06em;text-transform:none;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.opts{display:flex;flex-wrap:wrap;gap:0}
-.sz{min-width:60px;padding:14px 16px;border:1px solid var(--line);margin:-1px 0 0 -1px;font:700 13px/1 var(--mono);letter-spacing:.08em;transition:.15s;background:transparent}
-.sz.on{background:var(--tx);color:var(--ink);border-color:var(--tx);position:relative;z-index:1}
-.sw{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--c);position:relative;margin:6px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.sz{min-width:58px;padding:14px 18px;border:1px solid var(--line);font:700 12px/1 var(--mono);letter-spacing:.1em;transition:.15s;background:transparent}
+.sz.on{background:var(--tx);color:var(--ink);border-color:var(--tx);box-shadow:4px 4px 0 rgba(240,238,233,.12)}
+.sw{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--c);position:relative;margin:4px}
 .sw.on::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--tx)}
 .acc{border-top:1px solid var(--line)}
 .acc:last-of-type{border-bottom:1px solid var(--line)}
@@ -184,105 +197,108 @@ img{display:block}
 .acc summary::-webkit-details-marker{display:none}
 .acc summary::after{content:"+";font:400 22px/1 var(--mono);transition:.2s}
 .acc[open] summary::after{transform:rotate(45deg)}
-.acc p{padding:0 0 18px;color:var(--mu);font-size:14.5px;font-style:italic}
+.acc p{padding:0 0 18px;color:var(--mu);font-size:14.5px;font-style:italic;line-height:1.6}
 .shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 
 /* ---------- собрано / оформление ---------- */
-.h2{font:italic 700 clamp(32px,9vw,42px)/1 var(--serif);margin:28px 0 6px}
-.h2sub{color:var(--mu);font-size:13px;margin-bottom:20px}
+.h2{font:italic 700 clamp(32px,9vw,44px)/1 var(--serif);margin:28px 0 8px}
+.h2sub{color:var(--mu);font-size:13px;margin-bottom:22px}
 .h2sub b{font-family:var(--mono)}
-.it{position:relative;display:grid;grid-template-columns:80px 1fr;gap:14px;align-items:center;padding:12px;margin-bottom:-1px;border:1px solid var(--line);background:var(--s1)}
-.it .ph{aspect-ratio:3/4}
+.it{position:relative;display:grid;grid-template-columns:78px 1fr;gap:14px;align-items:center;padding:12px;margin-bottom:12px;background:var(--s1);border:1px solid var(--line)}
+.it .ph{aspect-ratio:3/4;border-radius:60px 60px 0 0}
 .it .inf{min-width:0;padding-right:22px}
 .it .nm{font:600 15px/1.25 var(--serif)}
-.it .sub{font:400 11px var(--mono);color:var(--mu);margin-top:4px;letter-spacing:.05em}
+.it .sub{font:400 10px var(--mono);color:var(--mu);margin-top:5px;letter-spacing:.08em;text-transform:uppercase}
 .it .row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
-.rm{position:absolute;top:4px;right:6px;width:28px;height:28px;font:400 20px/1 var(--mono);color:var(--mu)}
+.rm{position:absolute;top:2px;right:4px;width:28px;height:28px;font:400 20px/1 var(--mono);color:var(--mu)}
 .qty{display:flex;align-items:center;border:1px solid var(--line)}
 .qty button{width:32px;height:32px;font:400 16px/1 var(--mono)}
 .qty span{min-width:26px;text-align:center;font:700 13px var(--mono)}
-.ship{padding:15px 16px;margin-bottom:16px;font-size:13px;color:var(--mu);font-style:italic}
-.ship b{color:var(--tx);font-style:normal;font-family:var(--mono);font-size:12px}
+.ship{padding:16px;margin-bottom:16px;font-size:13px;color:var(--mu);font-style:italic}
+.ship b{color:var(--tx);font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.06em}
 .bar{height:2px;background:var(--line);margin-top:12px}
 .bar i{display:block;height:100%;width:0;background:var(--tx);transition:width .9s cubic-bezier(.2,.8,.2,1)}
-.promo{display:flex;gap:0;margin:14px 0}
-.inp{width:100%;padding:15px 16px;border:1px solid var(--line);background:var(--s1);color:var(--tx);font:400 15px var(--serif);outline:none;transition:border-color .2s;border-radius:0}
-.inp:focus{border-color:rgba(242,240,236,.55)}
+.promo{display:flex;margin:16px 0}
+.inp{width:100%;padding:15px 16px;border:1px solid var(--line);background:var(--s1);color:var(--tx);font:400 15px var(--serif);outline:none;transition:border-color .2s}
+.inp:focus{border-color:rgba(240,238,233,.55)}
 .inp.err{border-color:#c96a5e}
 textarea.inp{resize:none;display:block}
-.btn2{padding:0 20px;border:1px solid var(--tx);color:var(--tx);font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;margin-left:-1px}
-.pchip{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 16px;margin:14px 0;border:1px dashed var(--tx);background:var(--s1)}
-.pchip b{font:700 13px var(--mono);letter-spacing:.06em}
-.pchip small{display:block;color:var(--mu);font-size:12px;margin-top:3px}
+.btn2{padding:0 22px;border:1px solid var(--tx);color:var(--tx);background:var(--s1);font:700 10px var(--mono);letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;margin-left:-1px}
+.pchip{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px;margin:16px 0;border:1px dashed var(--tx);background:var(--s1)}
+.pchip b{font:700 12px var(--mono);letter-spacing:.06em}
+.pchip small{display:block;color:var(--mu);font-size:12px;margin-top:4px}
 .pchip button{font:400 20px/1 var(--mono);color:var(--mu)}
 .sum{padding:18px;border:1px solid var(--line);background:var(--s1)}
 .ln{display:flex;justify-content:space-between;gap:12px;padding:7px 0;color:var(--mu);font-size:14px}
 .ln.t{color:var(--tx);font-weight:700;font-size:18px;border-top:1px solid var(--line);margin-top:10px;padding-top:16px}
-.ln .g{color:var(--tx);font-weight:700;font-family:var(--mono);font-size:13px}
+.ln .g{color:var(--tx);font-weight:700;font-family:var(--mono);font-size:12px}
 .field{margin-bottom:-1px}
 .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border:1px solid var(--line);margin-bottom:-1px;background:var(--s1);transition:.15s}
-.opt .rd{width:16px;height:16px;border:1px solid var(--mu);flex:none;position:relative;transition:.15s}
-.opt.on{border-color:rgba(242,240,236,.5);position:relative;z-index:1}
+.opt .rd{width:14px;height:14px;border:1px solid var(--mu);flex:none;position:relative;transition:.15s;transform:rotate(45deg)}
+.opt.on{border-color:rgba(240,238,233,.55);position:relative;z-index:1}
 .opt.on .rd{border-color:var(--tx)}
 .opt.on .rd::after{content:"";position:absolute;inset:3px;background:var(--tx)}
 .opt div{flex:1}
 .opt small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
-.opt em{font-style:normal;font:700 12px var(--mono);letter-spacing:.04em}
+.opt em{font-style:normal;font:700 11px var(--mono);letter-spacing:.05em}
 .note{color:var(--mu);font-size:12px;margin-top:14px;text-align:center;font-style:italic}
 .notg{padding:15px 16px;margin-top:16px;border:1px solid #c96a5e;color:#c96a5e;font-size:13px}
 
 /* ---------- принято ---------- */
-.tkt{position:relative;margin-top:30px;padding:36px 22px 30px;background:var(--tx);color:var(--ink);text-align:center;overflow:hidden}
+.tkt{position:relative;margin-top:34px;padding:40px 22px 32px;background:var(--tx);color:var(--ink);text-align:center;overflow:hidden}
 .tktm{display:block;width:30px;height:30px;margin:0 auto 22px}
 .stamp{display:inline-block;padding:10px 22px;border:2px solid var(--ink);color:var(--ink);
   font:italic 700 22px/1 var(--serif);letter-spacing:.08em;transform:rotate(-4deg) scale(2.2);opacity:0;animation:stamp .5s .3s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes stamp{to{transform:rotate(-4deg) scale(1);opacity:1}}
-.tnum{font:800 44px/1 var(--serif);margin:24px 0 6px}
-.tkt .mu2{color:rgba(10,10,10,.55);font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase}
-.perf{border-top:2px dashed rgba(10,10,10,.3);margin:26px -22px 20px;position:relative}
+.tnum{font:800 44px/1 var(--serif);margin:24px 0 8px}
+.tkt .mu2{color:rgba(6,6,6,.55);font:700 10px var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.perf{border-top:2px dashed rgba(6,6,6,.3);margin:26px -22px 20px;position:relative}
 .perf::before,.perf::after{content:"";position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
 .perf::before{left:-12px}.perf::after{right:-12px}
-.pay{white-space:pre-line;color:rgba(10,10,10,.7);font-size:14px;font-style:italic;line-height:1.6}
-.thx{text-align:center;font:italic 600 25px/1.25 var(--serif);margin:30px 0;color:var(--tx)}
+.pay{white-space:pre-line;color:rgba(6,6,6,.7);font-size:14px;font-style:italic;line-height:1.6}
+.thx{text-align:center;font:italic 600 25px/1.25 var(--serif);margin:32px 0}
 
-/* ---------- шифр ---------- */
+/* ---------- шифр / листы ---------- */
 .ciph{display:flex;flex-direction:column;align-items:center;padding:8px 4px 4px;text-align:center}
-.ciph .cdotss{display:flex;gap:12px;margin:28px 0 32px}
-.ciph .cdotss i{width:10px;height:10px;border:1px solid var(--mu);transition:.15s}
-.ciph .cdotss i.f{background:var(--tx);border-color:var(--tx)}
+.ciph .cdots{display:flex;gap:12px;margin:28px 0 32px}
+.ciph .cdots i{width:10px;height:10px;border:1px solid var(--mu);transition:.15s;transform:rotate(45deg)}
+.ciph .cdots i.f{background:var(--tx);border-color:var(--tx)}
 .cpad{display:grid;grid-template-columns:repeat(3,1fr);gap:0;width:min(300px,100%)}
 .cpad button{aspect-ratio:1.5;border:1px solid var(--line);margin:-1px 0 0 -1px;font:700 22px/1 var(--mono);transition:.12s;background:transparent}
 .cpad button:active{background:var(--tx);color:var(--ink);position:relative;z-index:1}
-.cres{min-height:48px;margin-top:26px;color:var(--mu);font-size:14px;max-width:320px;font-style:italic}
+.cres{min-height:48px;margin-top:26px;color:var(--mu);font-size:14px;max-width:320px;font-style:italic;line-height:1.6}
 .cres b{display:block;font:italic 700 26px/1.2 var(--serif);color:var(--tx);margin-bottom:8px}
+.leafbtn{margin-top:20px;font:700 9px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--mu);text-decoration:underline;text-underline-offset:4px}
+.leaf{display:none;text-align:left;padding:6px 2px}
+.leaf.on{display:block}
+.leaf h4{font:italic 700 24px/1.15 var(--serif);margin-bottom:14px}
+.leaf p{color:var(--mu);font-size:14.5px;font-style:italic;line-height:1.7;margin-bottom:12px}
 
 /* ---------- слои ---------- */
-.ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .25s}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .25s}
 @keyframes fade{from{opacity:0}}
-.sheet{position:absolute;left:0;right:0;bottom:0;max-height:84vh;overflow:auto;padding:24px 18px 36px;
-  background:#101010;border-top:1px solid rgba(242,240,236,.4);animation:up .35s cubic-bezier(.2,.8,.2,1)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;padding:26px 20px 38px;
+  background:#0d0d0d;border-top:1px solid rgba(240,238,233,.4);animation:up .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(100%)}}
-.grab{width:40px;height:2px;background:var(--line);margin:-10px auto 18px}
+.grab{width:40px;height:2px;background:var(--line);margin:-12px auto 18px}
 .sh{font:italic 700 28px/1.1 var(--serif);margin-bottom:12px}
 table.sg{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}
 .sg th,.sg td{padding:12px 6px;text-align:center;border-bottom:1px solid var(--line)}
-.sg th{color:var(--tx);font:700 10px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.sg th{color:var(--tx);font:700 9px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase}
 .sg td{font-family:var(--mono);font-size:12px}
-.fly{position:fixed;width:20px;height:20px;background:var(--tx);z-index:80;pointer-events:none}
+.fly{position:fixed;width:18px;height:18px;background:var(--tx);z-index:80;pointer-events:none}
 #toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);max-width:88vw;padding:13px 20px;background:var(--tx);color:var(--ink);
-  font:700 11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:center;opacity:0;pointer-events:none;transition:.3s;z-index:90}
+  font:700 10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;text-align:center;opacity:0;pointer-events:none;transition:.3s;z-index:90}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-#fb{position:fixed;left:16px;right:16px;bottom:16px;z-index:30;padding:19px 16px;background:var(--tx);color:var(--ink);font:700 12px/1 var(--mono);
-  letter-spacing:.2em;text-transform:uppercase;text-align:center;transform:translateY(160%);transition:transform .3s}
+#fb{position:fixed;left:16px;right:16px;bottom:16px;z-index:30;padding:19px 16px;background:var(--tx);color:var(--ink);font:700 11px/1 var(--mono);
+  letter-spacing:.22em;text-transform:uppercase;text-align:center;transform:translateY(160%);transition:transform .3s;box-shadow:0 -8px 30px rgba(0,0,0,.5)}
 #fb.show{transform:none}
 #splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;text-align:center;transition:opacity .6s,visibility .6s;overflow:hidden}
 #splash.hide{opacity:0;visibility:hidden}
 #splash .rays{opacity:.6}
-#splash .sl{height:52px;width:auto;margin:0 auto 22px;position:relative;opacity:0;animation:ltr .6s .15s forwards}
-#splash .tg{margin-top:20px;font:700 11px/1 var(--mono);letter-spacing:.34em;text-transform:uppercase;color:var(--mu);opacity:0;animation:ltr .6s 1s forwards}
-#splash .tg::after{content:"_";animation:blink 1s steps(1) infinite;color:var(--tx)}
-@keyframes blink{50%{opacity:0}}
+#splash .sl{height:52px;width:auto;margin:0 auto 24px;position:relative;opacity:0;animation:ltr .6s .15s forwards;filter:drop-shadow(0 0 24px rgba(240,238,233,.35))}
+#splash .tg{margin-top:22px;font:700 10px/1 var(--mono);letter-spacing:.4em;text-transform:uppercase;color:var(--mu);opacity:0;animation:ltr .6s 1s forwards}
 @keyframes ltr{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
@@ -344,8 +360,8 @@ const hap = {
 };
 
 safe(() => { TG.ready(); TG.expand(); });
-safe(() => { TG.setHeaderColor("#0a0a0a"); TG.setBackgroundColor("#0a0a0a"); });
-safe(() => { TG.setBottomBarColor("#0a0a0a"); });
+safe(() => { TG.setHeaderColor("#060606"); TG.setBackgroundColor("#060606"); });
+safe(() => { TG.setBottomBarColor("#060606"); });
 safe(() => { TG.disableVerticalSwipes(); });
 
 // ---------- иконки ----------
@@ -493,7 +509,7 @@ function fly(fromEl) {
   const d = document.createElement("div");
   d.className = "fly";
   const sx = a.left + a.width / 2, sy = a.top + Math.min(a.height / 2, 160);
-  d.style.left = (sx - 10) + "px"; d.style.top = (sy - 10) + "px";
+  d.style.left = (sx - 9) + "px"; d.style.top = (sy - 9) + "px";
   document.body.appendChild(d);
   const done = () => { d.remove(); bag.classList.remove("bump"); void bag.offsetWidth; bag.classList.add("bump"); };
   if (!d.animate) return done();
@@ -513,7 +529,7 @@ function setMain(text, fn) {
   mainFn = fn || null;
   if (IN_TG) {
     if (!text) { safe(() => TG.MainButton.hide()); return; }
-    safe(() => { TG.MainButton.setParams({ color: "#f2f0ec", text_color: "#0a0a0a" }); TG.MainButton.setText(text); TG.MainButton.show(); });
+    safe(() => { TG.MainButton.setParams({ color: "#f0eee9", text_color: "#060606" }); TG.MainButton.setText(text); TG.MainButton.show(); });
   } else {
     fb.textContent = text || "";
     fb.classList.toggle("show", !!text);
@@ -568,7 +584,6 @@ function filtered() {
 function cardHtml(p, i) {
   const fav = S.fav.includes(p.id);
   return `<div class="card" data-act="open" data-id="${p.id}" style="--i:${i}">
-    <span class="idx">№0${p.id}</span>
     ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}
     <button class="heart ${fav ? "on" : ""}" data-act="fav" data-id="${p.id}" aria-label="Отметить">${I.heart}</button>
     ${phHtml(p, 0)}
@@ -589,42 +604,49 @@ function chipsHtml() {
   return cats.map(c => `<button class="chip ${S.cat === c ? "on" : ""}" data-act="cat" data-v="${esc(c)}">${esc(c)}</button>`).join("");
 }
 
+const LEAF2 = `
+  <h4>Лист II</h4>
+  <p>Каждой вещи — число. Числа здесь не объясняются: они либо находят тебя, либо нет.</p>
+  <p>Есть вход, о котором не пишут на витрине. Семь цифр. Они уже где-то рядом — может быть, ты видел их столько раз, что перестал замечать.</p>
+  <p>Если ты здесь — ты уже на пути. Путь не ошибается в тех, кто идёт.</p>`;
+
 function viewHome() {
   const hero = CFG.hero || {};
   const lines = String(hero.title || "").split("\n");
-  const titleHtml = lines.map(esc).join("<br>");
+  const titleHtml = lines.map((l, i) => i === lines.length - 1 ? `<span class="gl">${esc(l)}</span>` : esc(l)).join("<br>");
   const ticker = [...(CFG.ticker || [])];
   if (CFG.freeShipFrom > 0) ticker.unshift("от " + money(CFG.freeShipFrom) + " — доставка за наш счёт");
   const tk = ticker.map(t => `<span>${esc(t)}</span>`).join("");
   return `
   <section class="cover">
     <div class="rays" aria-hidden="true"></div>
-    <span class="halo" aria-hidden="true"></span>
-    <span class="wmback" aria-hidden="true">1401041</span>
+    <span class="scan" aria-hidden="true"></span>
     <button class="cgem" data-act="cipher" aria-label=""><img src="emb_white.svg" alt="" onerror="this.parentNode.style.display='none'"></button>
     <span class="stamp s1">фаза 02</span>
-    <span class="stamp s2">в наличии</span>
-    <span class="stamp s3">сшито вручную</span>
+    <span class="stamp s2">сшито вручную</span>
+    <span class="stamp s3">в наличии</span>
     <div class="wm">
       <span class="covey">${esc(hero.eyebrow || "")}</span>
       <h1>${titleHtml}</h1>
       <p>${esc(hero.subtitle || "")}</p>
-      <button class="cta" data-act="toGrid">Смотреть вещи ${I.down}</button>
-      <div class="cnt2"><b>${PRODUCTS.length}</b> вещей · все чёрные</div>
+      <button class="cta" data-act="toGrid">Войти ${I.down}</button>
+      <p class="gh" data-act="ghost">свет не приходит извне. нажми, если догадываешься, зачем ты здесь.</p>
     </div>
   </section>
+  <div class="tear" aria-hidden="true"></div>
   ${ticker.length ? `<div class="tick"><div>${tk}${tk}${tk}${tk}</div></div>` : ""}
   <div class="chips" id="chips">${chipsHtml()}</div>
   <div class="sechead">
-    <div class="l"><span class="microlbl">каталог · фаза 02</span><h2>Вещи</h2></div>
-    <div class="n num">${PRODUCTS.length} / 07</div>
+    <span class="big" aria-hidden="true">02</span>
+    <span class="microlbl">витрина</span>
+    <h2>Вещи</h2>
   </div>
   <div class="grid" id="grid">${gridHtml()}</div>
-  <footer class="ft"><div class="ftin">
-    <img class="fl" src="logo_black.svg" alt="" onerror="this.remove()">
+  <footer class="ft">
+    <div class="fbig">1401041</div>
     <div class="fq">восход начинается внутри</div>
-    <div class="fr"><span>1401041</span><span>сделано человеком</span></div>
-  </div></footer>`;
+    <div class="fr"><span>сделано человеком</span><span>фаза 02</span></div>
+  </footer>`;
 }
 
 // ---------- шифр ----------
@@ -632,8 +654,8 @@ let ciphBuf = "";
 function cipherSheet() {
   ciphBuf = "";
   openSheet(`<div class="ciph">
-    <div class="microlbl">введите число</div>
-    <div class="cdotss" id="cdots">${"<i></i>".repeat(7)}</div>
+    <div class="microlbl">семь цифр</div>
+    <div class="cdots" id="cdots">${"<i></i>".repeat(7)}</div>
     <div class="cpad">
       ${[1,2,3,4,5,6,7,8,9].map(d => `<button data-act="ckey" data-v="${d}">${d}</button>`).join("")}
       <button data-act="cclr">×</button>
@@ -641,6 +663,8 @@ function cipherSheet() {
       <button data-act="cback">⌫</button>
     </div>
     <div class="cres" id="cres"></div>
+    <button class="leafbtn" data-act="leaf2">лист ii →</button>
+    <div class="leaf" id="leaf2">${LEAF2}</div>
   </div>`);
 }
 function ciphRender() {
@@ -689,19 +713,20 @@ function viewProduct() {
     </div>
   </div>
   ${n > 1 ? `<div class="dots" id="dots">${Array.from({ length: n }, (_, i) => `<i class="${i === cur0 ? "on" : ""}"></i>`).join("")}</div>` : ""}
-  <div class="microlbl" style="margin-top:22px">запись №0${p.id} · ${esc(p.category || "")}</div>
+  <div class="microlbl" style="margin-top:24px">${esc(p.category || "")}</div>
   <h1 class="pname">${esc(p.name)}</h1>
   <div class="ptype">${esc(p.tag || "в наличии")}</div>
   <div class="pprice num">${money(p.price)}${p.oldPrice > p.price ? `<s>${money(p.oldPrice)}</s>` : ""}</div>
   ${p.desc ? `<p class="pdesc">${esc(p.desc)}</p>` : ""}
-  ${colors ? `<div class="lbl"><span>Цвет<b id="cname">${esc(view.color || "")}</b></span></div><div class="opts">${colors}</div>` : ""}
-  <div class="lbl"><span>Размер</span>${CFG.sizeGuide ? `<button data-act="sizeGuide">Замеры</button>` : ""}</div>
+  <p class="gh2" data-act="ghost">на вещи тоже есть то, что не читается с первого взгляда.</p>
+  ${colors ? `<div class="lbl"><span class="microlbl" style="margin:0">цвет<b id="cname">${esc(view.color || "")}</b></span></div><div class="opts">${colors}</div>` : ""}
+  <div class="lbl"><span class="microlbl" style="margin:0">размер</span>${CFG.sizeGuide ? `<button data-act="sizeGuide">Замеры</button>` : ""}</div>
   <div class="opts" id="szs">${sizes}</div>
-  <div style="margin-top:30px">
+  <div style="margin-top:32px">
     ${info.delivery ? `<details class="acc"><summary>Доставка</summary><p>${esc(info.delivery)}</p></details>` : ""}
     ${info.returns ? `<details class="acc"><summary>Возврат и обмен</summary><p>${esc(info.returns)}</p></details>` : ""}
   </div>
-  ${sim.length ? `<div class="lbl" style="margin-top:32px"><span>Смотрят рядом</span></div>
+  ${sim.length ? `<div class="lbl" style="margin-top:34px"><span class="microlbl" style="margin:0">смотрят рядом</span></div>
   <div class="rowh">${sim.map(x => `<div class="mini" data-act="open" data-id="${x.id}">${phHtml(x, 0)}<div class="nm">${esc(x.name)}</div><div class="pr num">${money(x.price)}</div></div>`).join("")}</div>` : ""}`;
 }
 
@@ -747,7 +772,7 @@ function addToCart() {
 
 // ---------- корзина ----------
 function viewCart() {
-  if (!S.cart.length) return `<div class="empty"><span class="emk"><img src="emb_white.svg" alt=""></span><div class="mk">запись пуста</div><b>Корзина пуста</b><div>Это нормально. Первый шаг начинается с выбора.</div></div>`;
+  if (!S.cart.length) return `<div class="empty"><span class="emk"><img src="emb_white.svg" alt=""></span><div class="mk">ещё ничего не выбрано</div><b>Пусто</b><div>Первый шаг начинается с выбора.</div></div>`;
   const c = calc(null);
   const items = S.cart.map(i => {
     const p = prod(i.id), k = esc(keyOf(i));
@@ -756,7 +781,7 @@ function viewCart() {
       <div data-act="open" data-id="${p.id}">${phHtml(p, 0)}</div>
       <div class="inf">
         <div class="nm">${esc(p.name)}</div>
-        <div class="sub">запись №0${p.id} · ${esc(i.size)}${i.color ? " · " + esc(i.color) : ""}</div>
+        <div class="sub">${esc(i.size)}${i.color ? " · " + esc(i.color) : ""}</div>
         <div class="row">
           <div class="qty"><button data-act="minus" data-k="${k}">−</button><span class="num">${i.qty}</span><button data-act="plus" data-k="${k}">+</button></div>
           <b class="num">${money(p.price * i.qty)}</b>
@@ -773,7 +798,7 @@ function viewCart() {
   const promoBox = pr
     ? `<div class="pchip"><div><b>${esc(pr.label || "Код")} ${pr.percent > 0 ? "+" : "−"}${Math.abs(pr.percent)}%</b><small>${esc(pr.note || "«" + pr.code + "»")}</small></div><button data-act="promoOff" aria-label="Убрать">×</button></div>`
     : `<div class="promo"><input class="inp" id="promo" placeholder="Промокод" autocomplete="off" autocapitalize="off"><button class="btn2" data-act="promoOn">Ок</button></div>`;
-  return `<div class="microlbl" style="margin-top:24px">корзина · ${cartCount()} ${plural(cartCount())}</div>
+  return `<div class="microlbl" style="margin-top:24px">${cartCount()} ${plural(cartCount())}</div>
   <h2 class="h2">Собрано</h2>
   ${ship}${items}${promoBox}
   <div class="sum">
@@ -804,17 +829,17 @@ function viewCheckout() {
   const f = S.form;
   return `
   ${!IN_TG && !PREVIEW ? `<div class="notg">Чтобы оформить заказ, откройте магазин в Telegram.</div>` : ""}
-  <div class="microlbl" style="margin-top:24px">шаг два из двух</div>
+  <div class="microlbl" style="margin-top:24px">почти готово</div>
   <h2 class="h2">Оформление</h2>
   <div class="h2sub">после подтверждения отправим реквизиты</div>
-  <div class="microlbl" style="margin-bottom:-1px">Контакты</div>
+  <div class="microlbl" style="margin-bottom:10px">контакты</div>
   <div class="field"><input class="inp" id="f_name" data-f="name" placeholder="Имя" value="${esc(f.name)}" autocomplete="name"></div>
   <div class="field"><input class="inp" id="f_phone" data-f="phone" type="tel" inputmode="tel" placeholder="Телефон" value="${esc(f.phone)}" autocomplete="tel"></div>
-  <div class="microlbl" style="margin:18px 0 -1px">Доставка</div>
+  <div class="microlbl" style="margin:18px 0 10px">доставка</div>
   <div id="opts">${CFG.delivery.map(optHtml).join("")}</div>
   <div class="field" id="addrBox"><textarea class="inp" id="f_address" data-f="address" rows="3" placeholder="Город, улица, дом, квартира">${esc(f.address)}</textarea></div>
   <div class="field"><textarea class="inp" id="f_comment" data-f="comment" rows="2" placeholder="Комментарий (необязательно)">${esc(f.comment)}</textarea></div>
-  <div class="microlbl" style="margin:18px 0 10px">Итого</div>
+  <div class="microlbl" style="margin:18px 0 10px">итого</div>
   <div class="sum" id="sumBox"></div>
   <p class="note">Оплата после подтверждения. Напишем — договоримся.</p>`;
 }
@@ -928,6 +953,8 @@ const A = {
   },
   cat: el => { S.cat = el.dataset.v; hap.sel(); $("#chips").innerHTML = chipsHtml(); $("#grid").innerHTML = gridHtml(); },
   toGrid: () => { const s = $("#grid"); if (s && s.scrollIntoView) s.scrollIntoView({ behavior: "smooth", block: "start" }); },
+  ghost: el => { hap.tap(); el.classList.toggle("rev"); },
+  leaf2: () => { hap.sel(); const l = $("#leaf2"); if (l) l.classList.toggle("on"); },
   cipher: () => { hap.tap(); cipherSheet(); },
   ckey: el => { if (ciphBuf.length >= 7) return; ciphBuf += el.dataset.v; hap.sel(); ciphRender(); },
   cback: () => { ciphBuf = ciphBuf.slice(0, -1); hap.tap(); ciphRender(); },
