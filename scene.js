@@ -10,8 +10,9 @@ function glowTexture() {
   canvas.width = canvas.height = 256;
   const context = canvas.getContext('2d');
   const gradient = context.createRadialGradient(128, 128, 0, 128, 128, 128);
-  gradient.addColorStop(0, 'rgba(255,255,255,.32)');
-  gradient.addColorStop(.45, 'rgba(255,255,255,.08)');
+  gradient.addColorStop(0, 'rgba(255,255,255,.96)');
+  gradient.addColorStop(.38, 'rgba(255,255,255,.62)');
+  gradient.addColorStop(.72, 'rgba(255,255,255,.16)');
   gradient.addColorStop(1, 'rgba(255,255,255,0)');
   context.fillStyle = gradient;
   context.fillRect(0, 0, 256, 256);
@@ -56,8 +57,8 @@ export async function createRail({host, products, onNavigate, onError}) {
   scene.add(rail);
   scene.add(line([[-19, railY - .1, -.3], [19, railY - .1, -.3]], .07));
 
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(), transparent:true, opacity:.3, depthWrite:false}));
-  glow.scale.set(8, 8, 1);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(), transparent:true, opacity:.85, depthWrite:false, fog:false}));
+  glow.scale.set(8.5, 8.5, 1);
   glow.position.set(0, .1, -2.2);
   scene.add(glow);
 
@@ -68,18 +69,20 @@ export async function createRail({host, products, onNavigate, onError}) {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const ratio = texture.image.width / texture.image.height;
-    const maxWidth = mobile() ? 2.75 : 3.55;
-    const maxHeight = mobile() ? 3.45 : 4.05;
+    const enlargement = products[index].id === 5 ? 1 : 1.25;
+    const maxWidth = (mobile() ? 2.75 : 3.55) * enlargement;
+    const maxHeight = (mobile() ? 3.45 : 4.05) * enlargement;
     const height = Math.min(maxHeight, maxWidth / ratio);
     const width = height * ratio;
     const group = new THREE.Group();
     const material = new THREE.MeshBasicMaterial({map:texture, transparent:true, alphaTest:.015, side:THREE.DoubleSide, toneMapped:false, depthWrite:false});
     const item = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
-    item.position.set(0, -.05, .05);
+    const itemOffsetY = mobile() ? .42 : -.05;
+    item.position.set(0, itemOffsetY, .05);
     item.userData.product = products[index];
     group.add(item);
 
-    const itemTop = height / 2 - .02;
+    const itemTop = itemOffsetY + height / 2 - .02;
     const suspension = line([[0, itemTop, 0], [0, railY, 0]], .38);
     group.add(suspension);
     const crossbar = line([[-.22, railY - .02, 0], [.22, railY - .02, 0]], .75);

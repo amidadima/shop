@@ -14,22 +14,25 @@
 </head>
 <body>
   <header class="header">
-    <button class="brand" data-action="home" aria-label="1401041 — к коллекции"><img src="logo_white.svg" alt="1401041" width="114" height="28"></button>
-    <span class="header-note micro">Зал / репетиция окончена</span>
-    <button class="cart-trigger micro" data-action="cart">Выбранное <span id="bag-count">00</span></button>
+    <button class="brand" data-action="home" aria-label="1401041 — перейти к коллекции"><img src="logo_white.svg" alt="1401041" width="114" height="28"></button>
+    <nav class="header-nav" aria-label="Основная навигация">
+      <button class="nav-button micro" data-action="about">Репетиция</button>
+      <button class="nav-button micro" data-action="info">Доставка</button>
+      <button class="cart-trigger micro" data-action="cart" aria-label="Открыть корзину">Корзина <span id="bag-count">00</span></button>
+    </nav>
   </header>
 
   <main class="stage" id="stage">
     <div class="scene" id="scene" aria-hidden="true"></div>
-    <img class="scene-poster" id="scene-poster" alt="" width="721" height="586">
+    <img class="scene-poster" id="scene-poster" alt="" width="715" height="580">
     <div class="ghost-number" id="ghost-number" aria-hidden="true">453</div>
-    <div class="stage-meta micro"><span id="stage-count">01 / 07</span><span>Двигайте рейл</span></div>
-    <div class="stage-links"><button class="text-button micro" data-action="info">Доставка и возврат</button><button class="emblem-button" data-action="cipher" aria-label="Ввести число"><img src="emb_white.svg" alt="" width="24" height="24"></button></div>
+    <div class="stage-meta micro"><span id="stage-count">01 / 07</span><span>Коллекция</span></div>
+    <div class="stage-links"><button class="emblem-button" data-action="cipher" aria-label="Ввести семизначное число"><img src="emb_white.svg" alt="" width="24" height="24"></button></div>
 
     <section class="product-caption" aria-live="polite">
       <div class="micro muted" id="product-category"></div>
       <h1 id="product-name">453 TEE</h1>
-      <p id="product-desc"></p>
+      <p id="product-desc">Загружаем коллекцию…</p>
       <div class="product-price" id="product-price"></div>
     </section>
 
@@ -39,13 +42,13 @@
       <button class="button primary" id="quick-add" data-action="quick-add">В корзину</button>
     </div>
 
-    <nav class="rail-nav" id="rail-nav" aria-label="Вещи на рейле"></nav>
-    <div class="gesture-hint micro">Свайните или листайте <span>←&nbsp;&nbsp;→</span></div>
+    <nav class="rail-nav" id="rail-nav" aria-label="Выбор вещи на рейле"></nav>
+    <div class="gesture-hint micro">Листайте коллекцию <span>←&nbsp;&nbsp;→</span></div>
   </main>
 
   <div id="sheet-root"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div class="rehearsal" id="rehearsal" hidden></div>
+  <div class="rehearsal" id="rehearsal" role="dialog" aria-modal="true" aria-label="Репетиция первого заказа" hidden></div>
   <script src="app.js"></script>
 </body>
 </html>
