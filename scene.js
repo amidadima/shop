@@ -74,11 +74,11 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
     reflection.position.set(0, -1.96 - height * .15, -.04);
     reflection.renderOrder = 1;
     group.add(reflection);
-    const baseScale = products[index].id === 6 ? 1.425 : products[index].id === 5 ? 1.05 : 1.16;
+    const baseScale = products[index].id === 6 ? 1.21 : products[index].id === 5 ? 1.05 : 1.16;
     const setting = chainSettings[products[index].id] || {x:.6};
     const chainMaterial = new THREE.MeshBasicMaterial({map:chainTexture, transparent:true, alphaTest:.01, side:THREE.DoubleSide, toneMapped:false, depthWrite:false});
     [-1, 1].forEach(sign => {
-      const topY = 1.9, bottomY = .98;
+      const topY = 1.82, bottomY = .90;
       const chainHeight = (topY - bottomY) / baseScale;
       const chainWidth = .11 / baseScale;
       const chain = new THREE.Mesh(new THREE.PlaneGeometry(chainWidth, chainHeight), chainMaterial);
