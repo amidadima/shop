@@ -26,8 +26,7 @@
 
   const state = {
     products: [], settings: {}, index: 0, rail: null, sheet: null,
-    cart: load('cart', []), promo: load('promo', ''),
-    delivery: load('delivery', ''),
+    cart: load('cart', []), promo: load('promo', ''), delivery: load('delivery', ''),
     form: Object.assign({name:'', phone:'', address:'', comment:''}, load('form', {})),
     productView: null, previousFocus: null, sending: false
   };
@@ -39,7 +38,7 @@
   const goods = () => state.cart.reduce((sum, item) => sum + product(item.id).price * item.qty, 0);
   const findPromo = code => code ? (state.settings.promos || []).find(item => norm(item.code) === norm(code)) : null;
   const current = () => state.products[state.index];
-  const photos = item => item.imgs && item.imgs.length ? item.imgs : [`images/${item.id}.jpg`];
+  const photos = item => (item.imgs && item.imgs.length ? item.imgs : [`images/${item.id}.jpg`]).map(src => src.replace(/\.jpg$/, '.webp'));
   const plural = (value, forms) => {
     const mod100 = value % 100, mod10 = value % 10;
     if (mod100 >= 11 && mod100 <= 14) return forms[2];
@@ -65,11 +64,12 @@
     const delivery = (state.settings.delivery || []).find(item => item.id === deliveryId) || null;
     const threshold = Number(state.settings.freeShipFrom) || 0;
     const shipping = delivery ? (threshold && subtotal >= threshold ? 0 : delivery.price) : 0;
-    return {sum, promo, adjustment, subtotal, delivery, shipping, threshold, total: subtotal + shipping};
+    return {sum, promo, adjustment, subtotal, delivery, shipping, threshold, total:subtotal + shipping};
   }
 
-  function renderRailNav() {
-    $('#rail-nav').innerHTML = state.products.map((item, index) => `<button data-action="select" data-index="${index}" aria-label="${esc(item.name)}" aria-current="${index === state.index}">${String(index + 1).padStart(2, '0')}</button>`).join('');
+  function updateRailParallax(position) {
+    const track = $('#rail-track');
+    if (track) track.style.transform = `translate3d(${-position * innerWidth * .24}px,0,0)`;
   }
   function select(index, immediate = false) {
     if (!state.products.length) return;
@@ -77,15 +77,13 @@
     const item = current();
     $('#product-category').textContent = item.category;
     $('#product-name').textContent = item.name;
-    $('#product-desc').textContent = item.desc;
     $('#product-price').textContent = money(item.price);
     $('#stage-count').textContent = `${String(state.index + 1).padStart(2, '0')} / ${String(state.products.length).padStart(2, '0')}`;
-    $('#ghost-number').textContent = item.name.split(' ')[0];
-    $('#scene-poster').src = `alpha/${item.id}.png`;
+    $('#scene-poster').src = `alpha/${item.id}.webp`;
     document.body.classList.toggle('mitt-active', item.id === 5);
-    $$('#rail-nav button').forEach((button, buttonIndex) => button.setAttribute('aria-current', String(buttonIndex === state.index)));
+    if (!state.rail) updateRailParallax(state.index);
     state.rail?.goTo(state.index, immediate);
-    haptic();
+    if (!immediate) haptic();
   }
   function navigate(direction) { select(state.index + direction); }
 
@@ -94,60 +92,75 @@
     document.body.style.setProperty('--pull', amount.toFixed(3));
     document.body.classList.toggle('is-pulling', amount > .02);
     const hint = $('.inspect-button small');
-    if (hint) hint.textContent = amount > .62 ? 'Отпустите, чтобы осмотреть' : 'Потяните вещь вниз';
+    if (hint) hint.textContent = amount > .62 ? 'Отпустите — откроется карточка' : 'или потяните вниз';
   }
   function closeSheet(restoreFocus = true) {
     $('#sheet-root').innerHTML = '';
     state.sheet = null;
     state.productView = null;
     document.body.classList.remove('sheet-open');
+    $('#stage').inert = false;
     setPull(0);
-    if (restoreFocus && state.previousFocus?.isConnected) state.previousFocus.focus();
+    if (restoreFocus && state.previousFocus?.isConnected) state.previousFocus.focus({preventScroll:true});
   }
   function showSheet(content, type = '') {
     setPull(0);
     state.previousFocus = document.activeElement;
     state.sheet = type;
     document.body.classList.add('sheet-open');
+    $('#stage').inert = true;
     const label = type === 'product-sheet' ? 'Карточка вещи' : type === 'checkout-sheet' ? 'Оформление заказа' : type === 'cart-sheet' ? 'Корзина' : '1401041';
-    $('#sheet-root').innerHTML = `<div class="sheet-backdrop ${type === 'product-sheet' ? 'product-backdrop' : ''}"><section class="sheet ${type}" role="dialog" aria-modal="true" aria-label="${label}"><img class="sheet-metal" src="assets/silver-crest.webp" alt="" aria-hidden="true"><button class="sheet-close" data-action="close-sheet" aria-label="Закрыть окно">×</button>${content}</section></div>`;
-    $('.sheet-close').focus();
+    $('#sheet-root').innerHTML = `<div class="sheet-backdrop"><section class="sheet ${type}" role="dialog" aria-modal="true" aria-label="${label}"><button class="sheet-close" data-action="close-sheet">← К рейлу</button>${content}</section></div>`;
+    $('.sheet-close').focus({preventScroll:true});
+  }
+  function refreshCart() {
+    const sheet = $('.sheet');
+    const active = document.activeElement;
+    const top = sheet?.scrollTop || 0;
+    const action = active?.dataset.action;
+    const key = active?.dataset.key;
+    openCart();
+    const nextSheet = $('.sheet');
+    if (nextSheet) nextSheet.scrollTop = top;
+    if (action) {
+      const candidate = $$(`[data-action="${action}"]`).find(element => !key || element.dataset.key === key);
+      candidate?.focus({preventScroll:true});
+    }
   }
 
   function openProduct(id) {
     const item = product(id);
     if (!item) return;
-    state.productView = {id: item.id, size: item.sizes[0], color: item.colors?.[0]?.name || '', photo: 0};
+    state.productView = {id:item.id, size:item.sizes[0], color:item.colors?.[0]?.name || '', photo:0};
     const gallery = photos(item);
     const info = state.settings.info || {};
     const paidDelivery = (state.settings.delivery || []).filter(option => option.price > 0);
     const fromPrice = paidDelivery.length ? Math.min(...paidDelivery.map(option => option.price)) : 0;
     const shippingLine = state.settings.freeShipFrom ? `Доставка от ${money(fromPrice)} · бесплатно от ${money(state.settings.freeShipFrom)}` : 'Способ и стоимость доставки — при оформлении';
     const sizeLabel = item.sizes.length === 1 && item.sizes[0] === 'ONE' ? 'Единый размер' : 'Выберите размер';
-    showSheet(`<div class="product-layout"><div class="product-gallery"><div class="gallery-track" id="gallery-track">${gallery.map((src, index) => `<div class="gallery-photo"><img class="gallery-aura" src="${esc(src)}" alt="" aria-hidden="true"><img class="gallery-image" src="${esc(src)}" alt="${esc(item.name)}, фотография ${index + 1}" width="1024" height="1024"></div>`).join('')}</div><div class="gallery-controls"><span class="gallery-count" id="gallery-count">01 / ${String(gallery.length).padStart(2, '0')}</span>${gallery.length > 1 ? `<div class="gallery-arrows"><button data-action="gallery" data-direction="-1" aria-label="Предыдущая фотография">←</button><button data-action="gallery" data-direction="1" aria-label="Следующая фотография">→</button></div>` : ''}</div><div class="gallery-caption micro">1401041 / Осмотр</div></div>
-      <div class="product-info"><div class="sheet-kicker micro">Снято с рейла / ${esc(item.name)}</div><div class="product-heading"><h2>${esc(item.name)}</h2><span class="price">${money(item.price)}</span></div><p class="product-description">${esc(item.desc)}</p>
+    showSheet(`<div class="product-layout"><div class="product-gallery"><div class="gallery-track" id="gallery-track">${gallery.map((src, index) => `<div class="gallery-photo"><img class="gallery-image" src="${esc(src)}" alt="${esc(item.name)}, фотография ${index + 1}" decoding="async" ${index === 0 ? 'fetchpriority="high"' : ''}></div>`).join('')}</div><div class="gallery-controls"><span class="gallery-count" id="gallery-count">01 / ${String(gallery.length).padStart(2, '0')}</span>${gallery.length > 1 ? `<div class="gallery-arrows"><button data-action="gallery" data-direction="-1" aria-label="Предыдущая фотография">←</button><button data-action="gallery" data-direction="1" aria-label="Следующая фотография">→</button></div>` : ''}</div></div>
+      <div class="product-info"><div class="sheet-kicker micro">Осмотр вещи</div><div class="product-heading"><h2>${esc(item.name)}</h2><span class="price">${money(item.price)}</span></div><p class="product-description">${esc(item.desc)}</p>
       <div class="sheet-section"><span class="micro">${sizeLabel}</span><div class="option-row">${item.sizes.map(size => `<button class="option" data-action="size" data-value="${esc(size)}" aria-pressed="${size === item.sizes[0]}">${esc(size)}</button>`).join('')}</div></div>
       <p class="shipping-line">${esc(shippingLine)}</p>
       <div class="sheet-section">${info.delivery ? `<details class="details"><summary>Доставка</summary><p>${esc(info.delivery)}</p></details>` : ''}${info.returns ? `<details class="details"><summary>Возврат и обмен</summary><p>${esc(info.returns)}</p></details>` : ''}</div></div></div>
       <div class="product-buybar"><button class="button primary wide product-add" data-action="modal-add">Добавить в корзину · ${money(item.price)}</button><p class="product-note">Оплата после подтверждения заказа</p></div>`, 'product-sheet');
     $('.product-sheet').dataset.product = item.id;
+    gallery.forEach(src => { const image = new Image(); image.src = src; });
     const track = $('#gallery-track');
     if (track) track.addEventListener('scroll', () => {
       const index = Math.round(track.scrollLeft / track.clientWidth);
-      state.productView && (state.productView.photo = index);
+      if (state.productView) state.productView.photo = index;
       const counter = $('#gallery-count');
       if (counter) counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(gallery.length).padStart(2, '0')}`;
     }, {passive:true});
   }
-
   function moveGallery(direction) {
     const track = $('#gallery-track');
     if (!track || !state.productView) return;
     const total = track.children.length;
     const next = (state.productView.photo + direction + total) % total;
-    track.scrollTo({left:next * track.clientWidth, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+    track.scrollTo({left:next * track.clientWidth, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   }
-
   function addToCart(item) {
     if (!item) return;
     const size = state.productView?.id === item.id ? state.productView.size : item.sizes[0];
@@ -168,22 +181,40 @@
   function summaryHtml(calculation, includeDelivery = false) {
     return `<div class="summary"><div class="summary-line"><span>Вещи</span><span>${money(calculation.sum)}</span></div>${calculation.promo ? `<div class="summary-line discount"><span>${esc(calculation.promo.label || 'Промокод')}</span><span>−${money(Math.abs(calculation.adjustment))}</span></div>` : ''}${includeDelivery ? `<div class="summary-line"><span>Доставка${calculation.delivery ? ` / ${esc(calculation.delivery.name)}` : ''}</span><span>${calculation.shipping ? money(calculation.shipping) : 'Бесплатно'}</span></div>` : ''}<div class="summary-line total"><span>Итого</span><span>${money(includeDelivery ? calculation.total : calculation.subtotal)}</span></div></div>`;
   }
+  function shippingHtml(calculation) {
+    if (!calculation.threshold) return '';
+    const remaining = Math.max(0, calculation.threshold - calculation.subtotal);
+    return `<span class="micro">${remaining ? `До бесплатной доставки — ${money(remaining)}` : 'Доставка за наш счёт'}</span><div class="shipping-progress"><i style="width:${Math.min(100, calculation.subtotal / calculation.threshold * 100)}%"></i></div>`;
+  }
+  function promoHtml(calculation) {
+    if (calculation.promo) return `<div class="promo-form"><div class="field"><label for="promo-applied">Промокод</label><input class="input" id="promo-applied" value="${esc(calculation.promo.code)}" readonly></div><button class="button secondary" data-action="promo-off">Удалить промокод</button></div><div class="promo-note" aria-live="polite">Скидка ${Math.abs(calculation.promo.percent)}% применена.</div>`;
+    return `<form class="promo-form" id="promo-form"><div class="field"><label for="promo-input">Промокод</label><input class="input" id="promo-input" autocomplete="off" placeholder="Введите код"></div><button class="button secondary" type="submit">Применить промокод</button></form><div class="promo-note" id="promo-note" aria-live="polite"></div>`;
+  }
+  function updateCartAfterPromo() {
+    if (state.sheet !== 'cart-sheet') return;
+    const calculation = calculate();
+    const promo = $('#cart-promo');
+    const summary = $('#cart-summary');
+    const shipping = $('#cart-shipping');
+    if (promo) promo.innerHTML = promoHtml(calculation);
+    if (summary) summary.innerHTML = summaryHtml(calculation);
+    if (shipping) shipping.innerHTML = shippingHtml(calculation);
+  }
   function openCart() {
     if (!state.cart.length) {
-      showSheet(`<div class="empty-state"><img src="emb_white.svg" alt=""><div class="micro muted">Корзина</div><h2>Здесь появится<br>ваша вещь.</h2><p>Добавьте вещь прямо с рейла или откройте карточку, чтобы рассмотреть её и выбрать размер.</p><button class="button primary" data-action="home">Перейти к коллекции</button></div>`, 'cart-sheet');
+      showSheet(`<div class="empty-state"><img src="emb_white.svg" alt=""><div class="micro muted">Корзина</div><h2>Здесь появится<br>ваша вещь.</h2><p>Добавьте вещь с рейла или откройте карточку, чтобы рассмотреть её и выбрать размер.</p><button class="button primary" data-action="home">Перейти к коллекции</button></div>`, 'cart-sheet');
       return;
     }
     const calculation = calculate();
-    const remaining = Math.max(0, calculation.threshold - calculation.subtotal);
     const totalCount = count();
-    showSheet(`<div class="sheet-kicker micro">${totalCount} ${plural(totalCount, ['вещь','вещи','вещей'])} · сохранено на этом устройстве</div><h2 class="sheet-title">Корзина</h2>
+    showSheet(`<div class="sheet-kicker micro">В корзине — ${totalCount} ${plural(totalCount, ['вещь','вещи','вещей'])}</div><h2 class="sheet-title">Корзина</h2>
       <div class="cart-list">${state.cart.map(entry => {
         const item = product(entry.id); const key = esc(keyOf(entry));
-        return `<article class="cart-item"><div class="cart-image"><img src="alpha/${item.id}.png" alt="${esc(item.name)}"></div><div class="cart-info"><div class="cart-item-head"><h3>${esc(item.name)}</h3><span class="cart-price">${money(item.price * entry.qty)}</span></div><small>Размер ${esc(entry.size)}</small><div class="cart-item-footer"><div class="qty"><button data-action="minus" data-key="${key}" aria-label="${entry.qty === 1 ? 'Удалить одну вещь' : 'Уменьшить количество'}">−</button><span aria-label="Количество">${entry.qty}</span><button data-action="plus" data-key="${key}" aria-label="Увеличить количество" ${entry.qty >= 20 ? 'disabled' : ''}>+</button></div><button class="remove-item" data-action="remove" data-key="${key}">Удалить</button></div></div></article>`;
+        return `<article class="cart-item"><div class="cart-image"><img src="alpha/${item.id}.webp" alt="${esc(item.name)}"></div><div class="cart-info"><h3>${esc(item.name)}</h3><span class="cart-price">${money(item.price * entry.qty)}</span><small>Размер ${esc(entry.size)}</small><div class="cart-item-footer"><div class="qty"><button data-action="minus" data-key="${key}" aria-label="${entry.qty === 1 ? 'Удалить одну вещь' : 'Уменьшить количество'}">−</button><span aria-label="Количество">${entry.qty}</span><button data-action="plus" data-key="${key}" aria-label="Увеличить количество" ${entry.qty >= 20 ? 'disabled' : ''}>+</button></div><button class="remove-item" data-action="remove" data-key="${key}">Удалить</button></div></div></article>`;
       }).join('')}</div>
-      ${calculation.threshold ? `<div class="sheet-section shipping-note"><span class="micro">${remaining ? `До бесплатной доставки — ${money(remaining)}` : 'Доставка за наш счёт'}</span><div class="shipping-progress"><i style="width:${Math.min(100, calculation.subtotal / calculation.threshold * 100)}%"></i></div></div>` : ''}
-      <div class="sheet-section">${calculation.promo ? `<div class="promo-form"><div><span class="micro">${esc(calculation.promo.label || 'Промокод')} · −${Math.abs(calculation.promo.percent)}%</span><div class="promo-note">Скидка применена.</div></div><button class="text-button micro" data-action="promo-off">Удалить</button></div>` : `<form class="promo-form" id="promo-form"><div class="field" style="margin-top:0"><label for="promo-input">Промокод</label><input class="input" id="promo-input" autocomplete="off" placeholder="Введите код"></div><button class="button secondary" type="submit">Применить</button></form><div class="promo-note" id="promo-note" aria-live="polite"></div>`}</div>
-      ${summaryHtml(calculation)}<button class="button primary wide sheet-section" data-action="checkout">Оформить заказ</button><p class="form-note">На следующем шаге — контакты, способ доставки и итоговая сумма.</p>`, 'cart-sheet');
+      <div class="sheet-section shipping-note" id="cart-shipping">${shippingHtml(calculation)}</div>
+      <div class="sheet-section" id="cart-promo">${promoHtml(calculation)}</div>
+      <div id="cart-summary">${summaryHtml(calculation)}</div><button class="button primary wide sheet-section" data-action="checkout">Оформить заказ</button><p class="form-note">Далее — контакты, способ доставки и итоговая сумма.</p><button class="text-button micro" data-action="info">Доставка и возврат</button>`, 'cart-sheet');
   }
 
   function openCheckout() {
@@ -194,7 +225,7 @@
     showSheet(`<button class="back-button micro" data-action="cart">← Вернуться в корзину</button><div class="sheet-kicker micro">Контакты и доставка</div><h2 class="sheet-title">Оформление заказа</h2>${modeNote}
       <div class="field"><label for="field-name">Имя</label><input class="input" id="field-name" data-form="name" autocomplete="name" maxlength="100" value="${esc(state.form.name)}"><div class="field-error" id="error-name"></div></div>
       <div class="field"><label for="field-phone">Телефон для связи</label><input class="input" id="field-phone" data-form="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" value="${esc(state.form.phone)}"><div class="field-error" id="error-phone"></div></div>
-      <div class="sheet-section"><span class="micro">Способ доставки</span><div class="delivery-list">${state.settings.delivery.map(delivery => `<button class="delivery-option" data-action="delivery" data-id="${esc(delivery.id)}" aria-pressed="${delivery.id === state.delivery}"><i></i><div>${esc(delivery.name)}<small>${esc(delivery.note || '')}</small></div><span data-delivery-price="${esc(delivery.id)}">${calculate(delivery.id).shipping ? money(calculate(delivery.id).shipping) : 'Бесплатно'}</span></button>`).join('')}</div></div>
+      <div class="sheet-section"><span class="micro">Способ доставки</span><div class="delivery-list">${state.settings.delivery.map(delivery => `<button class="delivery-option" data-action="delivery" data-id="${esc(delivery.id)}" aria-pressed="${delivery.id === state.delivery}"><i></i><div>${esc(delivery.name)}<small>${esc(delivery.note || '')}</small></div><span>${calculate(delivery.id).shipping ? money(calculate(delivery.id).shipping) : 'Бесплатно'}</span></button>`).join('')}</div></div>
       <div class="field" id="address-field"><label for="field-address">Город, улица, дом, квартира</label><textarea class="input" id="field-address" data-form="address" rows="3" maxlength="300">${esc(state.form.address)}</textarea><div class="field-error" id="error-address"></div></div>
       <div class="field"><label for="field-comment">Комментарий к заказу, необязательно</label><textarea class="input" id="field-comment" data-form="comment" rows="2" maxlength="300">${esc(state.form.comment)}</textarea></div>
       <div id="checkout-summary">${summaryHtml(calculation, true)}</div><button class="button primary wide sheet-section" data-action="submit-order">Подтвердить заказ · ${money(calculation.total)}</button><p class="form-note">Это не оплата. Мы напишем вам в Telegram, подтвердим детали и отправим реквизиты.</p>`, 'checkout-sheet');
@@ -210,15 +241,14 @@
     const submit = $('[data-action="submit-order"]');
     if (submit && !state.sending) submit.textContent = `Подтвердить заказ · ${money(calculation.total)}`;
   }
-
   async function submitOrder() {
     if (state.sending) return;
     const calculation = calculate(state.delivery);
     const invalid = [];
     const requirements = {
-      name: state.form.name.trim().length >= 2,
-      phone: state.form.phone.replace(/\D/g, '').length >= 10,
-      address: !calculation.delivery?.needAddress || state.form.address.trim().length >= 5
+      name:state.form.name.trim().length >= 2,
+      phone:state.form.phone.replace(/\D/g, '').length >= 10,
+      address:!calculation.delivery?.needAddress || state.form.address.trim().length >= 5
     };
     Object.entries(requirements).forEach(([field, valid]) => {
       const input = $(`[data-form="${field}"]`);
@@ -254,11 +284,6 @@
     const info = state.settings.info || {};
     showSheet(`<div class="sheet-kicker micro">1401041 / условия</div><h2 class="sheet-title">Доставка и возврат</h2><p class="sheet-copy">${esc(info.delivery || '')}</p><div class="sheet-section"><span class="micro">Возврат и обмен</span><p class="sheet-copy">${esc(info.returns || '')}</p></div><div class="sheet-section"><span class="micro">Оплата</span><p class="sheet-copy">${esc(state.settings.payText || '')}</p></div>`, 'info-sheet');
   }
-
-  function openAbout() {
-    showSheet(`<div class="sheet-kicker micro">1401041 / как устроен магазин</div><h2 class="sheet-title">Репетиция первого шага</h2><p class="sheet-copy">Здесь можно сначала пройти заказ без последствий. Объект 000 существует только для репетиции: никаких контактов, оплаты и отправки данных.</p><div class="about-steps"><div><span>01</span><p><b>Листайте рейл.</b><br>Проведите по вещи влево или вправо, чтобы выбрать другую.</p></div><div><span>02</span><p><b>Снимите её с рейла.</b><br>Потяните вниз или нажмите «Снять с рейла». Внутри — фотографии, описание и размер.</p></div><div><span>03</span><p><b>Оформите заказ.</b><br>Корзина сохранит выбор. Оплата — только после нашего подтверждения.</p></div></div><button class="button primary wide sheet-section" data-action="rehearsal-again">Пройти репетицию</button><button class="button secondary wide sheet-section" data-action="info">Доставка и возврат</button><p class="form-note">Репетиция доступна в любой момент и не меняет содержимое корзины.</p>`, 'about-sheet');
-  }
-
   let cipher = '';
   function openCipher() {
     cipher = '';
@@ -298,7 +323,7 @@
   function finishRehearsal() {
     save('rehearsed', true); haptic('success');
     const layer = $('#rehearsal'); layer.classList.add('leaving');
-    const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280;
+    const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240;
     setTimeout(() => {
       layer.hidden = true; layer.classList.remove('leaving'); layer.innerHTML = '';
       $('.header').inert = false; $('#stage').inert = false;
@@ -307,30 +332,28 @@
   }
 
   const actions = {
-    home: () => closeSheet(), 'close-sheet': () => closeSheet(),
-    prev: () => navigate(-1), next: () => navigate(1),
-    select: element => select(Number(element.dataset.index)),
-    inspect: () => openProduct(current().id),
-    gallery: element => moveGallery(Number(element.dataset.direction)),
-    'quick-add': () => addToCart(current()),
-    'modal-add': () => addToCart(product(state.productView?.id)),
-    size: element => { if (state.productView) state.productView.size = element.dataset.value; $$('.option').forEach(button => button.setAttribute('aria-pressed', String(button === element))); haptic(); },
-    cart: () => openCart(),
-    plus: element => { const item = state.cart.find(entry => keyOf(entry) === element.dataset.key); if (item) item.qty = Math.min(20, item.qty + 1); save('cart', state.cart); updateBadge(); openCart(); },
-    minus: element => { const item = state.cart.find(entry => keyOf(entry) === element.dataset.key); if (item) { item.qty -= 1; if (item.qty <= 0) state.cart = state.cart.filter(entry => entry !== item); } save('cart', state.cart); updateBadge(); openCart(); },
-    remove: element => { state.cart = state.cart.filter(entry => keyOf(entry) !== element.dataset.key); save('cart', state.cart); updateBadge(); openCart(); },
-    'promo-off': () => { state.promo = ''; save('promo', ''); openCart(); },
-    checkout: () => openCheckout(),
-    delivery: element => { state.delivery = element.dataset.id; save('delivery', state.delivery); haptic(); syncCheckout(); },
-    'submit-order': () => submitOrder(),
-    info: () => openInfo(), about: () => openAbout(), cipher: () => openCipher(),
-    'cipher-key': element => { if (cipher.length < 7) { cipher += element.dataset.value; haptic(); renderCipher(); } },
-    'cipher-back': () => { cipher = cipher.slice(0, -1); renderCipher(); },
-    'cipher-clear': () => { cipher = ''; renderCipher(); },
-    'rehearsal-next': element => showRehearsal(Math.min(3, Number(element.dataset.step) + 1)),
-    'rehearsal-finish': () => finishRehearsal(), 'rehearsal-skip': () => finishRehearsal(),
-    'rehearsal-again': () => { closeSheet(false); showRehearsal(0); },
-    reload: () => location.reload()
+    home:() => closeSheet(), 'close-sheet':() => closeSheet(),
+    prev:() => navigate(-1), next:() => navigate(1),
+    inspect:() => openProduct(current().id),
+    gallery:element => moveGallery(Number(element.dataset.direction)),
+    'quick-add':() => addToCart(current()),
+    'modal-add':() => addToCart(product(state.productView?.id)),
+    size:element => { if (state.productView) state.productView.size = element.dataset.value; $$('.option').forEach(button => button.setAttribute('aria-pressed', String(button === element))); haptic(); },
+    cart:() => openCart(),
+    plus:element => { const item = state.cart.find(entry => keyOf(entry) === element.dataset.key); if (item) item.qty = Math.min(20, item.qty + 1); save('cart', state.cart); updateBadge(); refreshCart(); },
+    minus:element => { const item = state.cart.find(entry => keyOf(entry) === element.dataset.key); if (item) { item.qty -= 1; if (item.qty <= 0) state.cart = state.cart.filter(entry => entry !== item); } save('cart', state.cart); updateBadge(); refreshCart(); },
+    remove:element => { state.cart = state.cart.filter(entry => keyOf(entry) !== element.dataset.key); save('cart', state.cart); updateBadge(); refreshCart(); },
+    'promo-off':() => { state.promo = ''; save('promo', ''); updateCartAfterPromo(); $('#promo-input')?.focus({preventScroll:true}); },
+    checkout:() => openCheckout(),
+    delivery:element => { state.delivery = element.dataset.id; save('delivery', state.delivery); haptic(); syncCheckout(); },
+    'submit-order':() => submitOrder(),
+    info:() => openInfo(), cipher:() => openCipher(),
+    'cipher-key':element => { if (cipher.length < 7) { cipher += element.dataset.value; haptic(); renderCipher(); } },
+    'cipher-back':() => { cipher = cipher.slice(0, -1); renderCipher(); },
+    'cipher-clear':() => { cipher = ''; renderCipher(); },
+    'rehearsal-next':element => showRehearsal(Math.min(3, Number(element.dataset.step) + 1)),
+    'rehearsal-finish':() => finishRehearsal(), 'rehearsal-skip':() => finishRehearsal(),
+    reload:() => location.reload()
   };
 
   document.addEventListener('click', event => {
@@ -345,7 +368,7 @@
     event.preventDefault();
     const input = $('#promo-input'); const note = $('#promo-note'); const promo = findPromo(input.value);
     if (!promo) { input.setAttribute('aria-invalid', 'true'); note.textContent = 'Такого промокода нет. Проверьте ввод.'; note.classList.add('error'); haptic('warning'); return; }
-    state.promo = promo.code; save('promo', state.promo); haptic('success'); openCart();
+    state.promo = promo.code; save('promo', state.promo); haptic('success'); updateCartAfterPromo();
   });
   document.addEventListener('input', event => {
     const field = event.target.dataset.form;
@@ -377,18 +400,16 @@
     attachRail(rail) { state.rail = rail; rail.goTo(state.index, true); },
     select
   };
-
   async function initRail() {
     try {
       const {createRail} = await import('./scene.js');
-      const rail = await createRail({host:$('#scene'), products:state.products, onNavigate:direction => navigate(direction), onInspect:() => openProduct(current().id), onPull:setPull, onError:() => { document.body.classList.remove('scene-ready'); document.body.classList.add('scene-fallback'); }});
+      const rail = await createRail({host:$('#scene'), products:state.products, onNavigate:direction => navigate(direction), onInspect:() => openProduct(current().id), onPull:setPull, onProgress:updateRailParallax, onError:() => { document.body.classList.remove('scene-ready'); document.body.classList.add('scene-fallback'); }});
       state.rail = rail; rail.goTo(state.index, true);
       document.body.classList.add('scene-ready');
     } catch (error) {
       document.body.classList.add('scene-fallback');
     }
   }
-
   async function boot() {
     try {
       const response = await fetch(`products.json?t=${Date.now()}`);
@@ -402,10 +423,10 @@
         const user = safe(() => TG.initDataUnsafe.user) || {};
         state.form.name = [user.first_name, user.last_name].filter(Boolean).join(' ');
       }
-      updateBadge(); renderRailNav(); select(0, true); initRail();
+      updateBadge(); select(0, true); initRail();
       if (!load('rehearsed', false)) showRehearsal(0);
     } catch {
-      $('.product-caption').innerHTML = '<h1>Коллекция не загрузилась.</h1><p>Проверьте соединение и попробуйте ещё раз.</p><button class="button secondary" data-action="reload">Обновить страницу</button>';
+      $('.product-caption').innerHTML = '<h1>Коллекция не загрузилась.</h1><button class="button secondary sheet-section" data-action="reload">Обновить страницу</button>';
     }
   }
   boot();
