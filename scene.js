@@ -42,7 +42,17 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
   scene.add(glow);
 
   const loader = new THREE.TextureLoader();
-  const textures = await Promise.all(products.map(item => loader.loadAsync(`alpha/${item.id}.webp`)));
+  const [chainTexture, ...textures] = await Promise.all([
+    loader.loadAsync('assets/silver-chain.webp'),
+    ...products.map(item => loader.loadAsync(`alpha/${item.id}.webp`))
+  ]);
+  chainTexture.colorSpace = THREE.SRGBColorSpace;
+  chainTexture.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+  const chainRatio = chainTexture.image.width / chainTexture.image.height;
+  const chainSettings = {
+    1:{x:.67,bottom:.98}, 2:{x:.67,bottom:.98}, 3:{x:.62,bottom:.95},
+    4:{x:.48,bottom:1.12}, 5:{x:.46,bottom:.78}, 6:{x:.52,bottom:1.35}, 7:{x:.63,bottom:.88}
+  };
   const groups = textures.map((texture, index) => {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
@@ -59,19 +69,33 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
     const group = new THREE.Group();
     const item = new THREE.Mesh(geometry, material);
     item.position.set(0, .15, 0);
+    item.renderOrder = 2;
     group.add(item);
     const reflection = new THREE.Mesh(geometry, reflectionMaterial(texture));
     reflection.scale.set(1, -.3, 1);
     reflection.position.set(0, -1.96 - height * .15, -.04);
+    reflection.renderOrder = 1;
     group.add(reflection);
     const baseScale = products[index].id === 6 ? 1.9 : products[index].id === 5 ? 1.05 : 1.16;
-    group.userData = {index, material, reflection, baseScale};
+    const setting = chainSettings[products[index].id] || {x:.6,bottom:.95};
+    const chainMaterial = new THREE.MeshBasicMaterial({map:chainTexture, transparent:true, alphaTest:.01, side:THREE.DoubleSide, toneMapped:false, depthWrite:false});
+    [-1, 1].forEach(sign => {
+      const topY = 1.9, bottomY = setting.bottom;
+      const bottomX = sign * setting.x, topX = bottomX * .62;
+      const chainHeight = (topY - bottomY) / baseScale;
+      const chain = new THREE.Mesh(new THREE.PlaneGeometry(chainHeight * chainRatio, chainHeight), chainMaterial);
+      chain.position.set((bottomX + topX) / (2 * baseScale), (topY + bottomY) / (2 * baseScale), .14);
+      chain.rotation.z = Math.atan2(bottomX - topX, topY - bottomY);
+      chain.renderOrder = 4;
+      group.add(chain);
+    });
+    group.userData = {index, material, reflection, chainMaterial, baseScale};
     scene.add(group);
     return group;
   });
 
   let target = 0, position = 0, dirty = true, disposed = false;
-  let previousTime = 0, gesture = null, targetPull = 0, pull = 0, lastProgress = -1;
+  let previousTime = 0, gesture = null, targetPull = 0, pull = 0, lastProgress = -1, hintTimer;
   const spacing = 3.4;
 
   function resize() {
@@ -87,8 +111,19 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
     if (instant || reduced) position = target;
     dirty = true;
   }
+  function hint() {
+    if (reduced || gesture) return;
+    clearTimeout(hintTimer);
+    targetPull = .18;
+    onPull?.(targetPull);
+    dirty = true;
+    hintTimer = setTimeout(() => { targetPull = 0; onPull?.(0); dirty = true; }, 650);
+  }
   function pointerDown(event) {
     if (event.button !== 0) return;
+    clearTimeout(hintTimer);
+    targetPull = 0;
+    onPull?.(0);
     gesture = {x:event.clientX, y:event.clientY};
     host.setPointerCapture?.(event.pointerId);
   }
@@ -157,6 +192,7 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
       group.scale.setScalar(data.baseScale * (1 - Math.min(distance, 1.5) * .065 + pull * .025 * active));
       group.visible = distance < 1.75;
       data.material.opacity = Math.max(0, 1 - distance * .72);
+      data.chainMaterial.opacity = data.material.opacity;
       data.reflection.material.uniforms.strength.value = Math.max(0, .1 - distance * .065 + pull * .025 * active);
     });
     glow.material.opacity = 1;
@@ -167,8 +203,10 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
 
   return {
     goTo,
+    hint,
     dispose() {
       disposed = true;
+      clearTimeout(hintTimer);
       removeEventListener('resize', resize);
       host.removeEventListener('pointerdown', pointerDown);
       host.removeEventListener('pointermove', pointerMove);

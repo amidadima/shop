@@ -91,8 +91,24 @@
     const amount = Math.max(0, Math.min(1, Number(value) || 0));
     document.body.style.setProperty('--pull', amount.toFixed(3));
     document.body.classList.toggle('is-pulling', amount > .02);
-    const hint = $('.inspect-button small');
-    if (hint) hint.textContent = amount > .62 ? 'Отпустите — откроется карточка' : 'или потяните вниз';
+  }
+  let gestureHintTimer;
+  function hideGestureHint() {
+    clearTimeout(gestureHintTimer);
+    const hint = $('#gesture-hint');
+    if (!hint) return;
+    hint.classList.remove('visible');
+    hint.hidden = true;
+  }
+  function showGestureHint() {
+    if (load('gestureHintSeen', false)) return;
+    save('gestureHintSeen', true);
+    const hint = $('#gesture-hint');
+    if (!hint) return;
+    hint.hidden = false;
+    requestAnimationFrame(() => hint.classList.add('visible'));
+    state.rail?.hint?.();
+    gestureHintTimer = setTimeout(hideGestureHint, 3200);
   }
   function closeSheet(restoreFocus = true) {
     $('#sheet-root').innerHTML = '';
@@ -104,6 +120,7 @@
     if (restoreFocus && state.previousFocus?.isConnected) state.previousFocus.focus({preventScroll:true});
   }
   function showSheet(content, type = '') {
+    hideGestureHint();
     setPull(0);
     state.previousFocus = document.activeElement;
     state.sheet = type;
@@ -328,6 +345,7 @@
       layer.hidden = true; layer.classList.remove('leaving'); layer.innerHTML = '';
       $('.header').inert = false; $('#stage').inert = false;
       $('[data-action="quick-add"]')?.focus();
+      showGestureHint();
     }, delay);
   }
 
@@ -425,6 +443,7 @@
       }
       updateBadge(); select(0, true); initRail();
       if (!load('rehearsed', false)) showRehearsal(0);
+      else if (!load('gestureHintSeen', false)) setTimeout(showGestureHint, 500);
     } catch {
       $('.product-caption').innerHTML = '<h1>Коллекция не загрузилась.</h1><button class="button secondary sheet-section" data-action="reload">Обновить страницу</button>';
     }
