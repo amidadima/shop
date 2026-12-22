@@ -64,7 +64,8 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
     reflection.scale.set(1, -.3, 1);
     reflection.position.set(0, -1.96 - height * .15, -.04);
     group.add(reflection);
-    group.userData = {index, material, reflection};
+    const baseScale = products[index].id === 6 ? 1.9 : products[index].id === 5 ? 1.05 : 1.16;
+    group.userData = {index, material, reflection, baseScale};
     scene.add(group);
     return group;
   });
@@ -152,13 +153,13 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
       const distance = Math.abs(delta);
       const active = Math.max(0, 1 - distance);
       group.position.set(delta * spacing, pull * .44 * active, -Math.min(distance, 2) * .28);
-      group.scale.setScalar(1 - Math.min(distance, 1.5) * .065 + pull * .025 * active);
-      group.visible = distance < 1.75;
       const data = group.userData;
+      group.scale.setScalar(data.baseScale * (1 - Math.min(distance, 1.5) * .065 + pull * .025 * active));
+      group.visible = distance < 1.75;
       data.material.opacity = Math.max(0, 1 - distance * .72);
       data.reflection.material.uniforms.strength.value = Math.max(0, .1 - distance * .065 + pull * .025 * active);
     });
-    glow.material.opacity = .76 + pull * .08;
+    glow.material.opacity = 1;
     renderer.render(scene, camera);
     dirty = false;
   }

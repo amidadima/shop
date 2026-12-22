@@ -327,7 +327,7 @@
     setTimeout(() => {
       layer.hidden = true; layer.classList.remove('leaving'); layer.innerHTML = '';
       $('.header').inert = false; $('#stage').inert = false;
-      $('[data-action="inspect"]')?.focus();
+      $('[data-action="quick-add"]')?.focus();
     }, delay);
   }
 
