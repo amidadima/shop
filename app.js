@@ -89,6 +89,17 @@
   }
   function navigate(direction) { select(state.index + direction); }
 
+  function setImmersive(enabled) {
+    document.body.classList.toggle('is-immersive', enabled);
+    const button = $('[data-action="immersive"]');
+    if (button) {
+      button.setAttribute('aria-pressed', String(enabled));
+      button.setAttribute('aria-label', enabled ? 'Выйти из режима света' : 'Включить режим света');
+      const label = button.querySelector('span');
+      if (label) label.textContent = enabled ? 'Вернуться' : 'Свет';
+    }
+    state.rail?.setImmersive?.(enabled);
+  }
   function closeSheet(restoreFocus = true) {
     $('#sheet-root').innerHTML = '';
     state.sheet = null;
@@ -97,6 +108,7 @@
     if (restoreFocus && state.previousFocus?.isConnected) state.previousFocus.focus();
   }
   function showSheet(content, type = '') {
+    setImmersive(false);
     state.previousFocus = document.activeElement;
     state.sheet = type;
     document.body.classList.add('sheet-open');
@@ -115,11 +127,12 @@
     const fromPrice = paidDelivery.length ? Math.min(...paidDelivery.map(option => option.price)) : 0;
     const shippingLine = state.settings.freeShipFrom ? `Доставка от ${money(fromPrice)} · бесплатно от ${money(state.settings.freeShipFrom)}` : 'Способ и стоимость доставки — при оформлении';
     const sizeLabel = item.sizes.length === 1 && item.sizes[0] === 'ONE' ? 'Единый размер' : 'Выберите размер';
-    showSheet(`<div class="product-layout"><div class="product-gallery"><div class="gallery-track" id="gallery-track">${gallery.map((src, index) => `<div class="gallery-photo"><img src="${esc(src)}" alt="${esc(item.name)}, фотография ${index + 1}" width="1024" height="1024"></div>`).join('')}</div><div class="gallery-controls"><span class="gallery-count" id="gallery-count">01 / ${String(gallery.length).padStart(2, '0')}</span>${gallery.length > 1 ? `<div class="gallery-arrows"><button data-action="gallery" data-direction="-1" aria-label="Предыдущая фотография">←</button><button data-action="gallery" data-direction="1" aria-label="Следующая фотография">→</button></div>` : ''}</div></div>
-      <div class="product-info"><div class="sheet-kicker micro">${esc(item.category)}</div><div class="product-heading"><h2>${esc(item.name)}</h2><span class="price">${money(item.price)}</span></div><p class="product-description">${esc(item.desc)}</p>
+    showSheet(`<div class="product-layout"><div class="product-gallery"><div class="gallery-track" id="gallery-track">${gallery.map((src, index) => `<div class="gallery-photo"><img class="gallery-aura" src="${esc(src)}" alt="" aria-hidden="true"><img class="gallery-image" src="${esc(src)}" alt="${esc(item.name)}, фотография ${index + 1}" width="1024" height="1024"></div>`).join('')}</div><div class="gallery-controls"><span class="gallery-count" id="gallery-count">01 / ${String(gallery.length).padStart(2, '0')}</span>${gallery.length > 1 ? `<div class="gallery-arrows"><button data-action="gallery" data-direction="-1" aria-label="Предыдущая фотография">←</button><button data-action="gallery" data-direction="1" aria-label="Следующая фотография">→</button></div>` : ''}</div><div class="gallery-caption micro">Полная фотография · без кадрирования</div></div>
+      <div class="product-info"><div class="sheet-kicker micro">Объект осмотра / ${String(item.id).padStart(2, '0')}</div><div class="product-heading"><h2>${esc(item.name)}</h2><span class="price">${money(item.price)}</span></div><p class="product-description">${esc(item.desc)}</p>
       <div class="sheet-section"><span class="micro">${sizeLabel}</span><div class="option-row">${item.sizes.map(size => `<button class="option" data-action="size" data-value="${esc(size)}" aria-pressed="${size === item.sizes[0]}">${esc(size)}</button>`).join('')}</div></div>
-      <button class="button primary wide product-add" data-action="modal-add">Добавить в корзину · ${money(item.price)}</button><p class="product-note">Оплата после подтверждения заказа</p><p class="shipping-line">${esc(shippingLine)}</p>
-      <div class="sheet-section">${info.delivery ? `<details class="details"><summary>Доставка</summary><p>${esc(info.delivery)}</p></details>` : ''}${info.returns ? `<details class="details"><summary>Возврат и обмен</summary><p>${esc(info.returns)}</p></details>` : ''}</div></div></div>`, 'product-sheet');
+      <p class="shipping-line">${esc(shippingLine)}</p>
+      <div class="sheet-section">${info.delivery ? `<details class="details"><summary>Доставка</summary><p>${esc(info.delivery)}</p></details>` : ''}${info.returns ? `<details class="details"><summary>Возврат и обмен</summary><p>${esc(info.returns)}</p></details>` : ''}</div></div></div>
+      <div class="product-buybar"><button class="button primary wide product-add" data-action="modal-add">Добавить в корзину · ${money(item.price)}</button><p class="product-note">Оплата после подтверждения заказа</p></div>`, 'product-sheet');
     $('.product-sheet').dataset.product = item.id;
     const track = $('#gallery-track');
     if (track) track.addEventListener('scroll', () => {
@@ -297,10 +310,11 @@
   }
 
   const actions = {
-    home: () => closeSheet(), 'close-sheet': () => closeSheet(),
+    home: () => { closeSheet(); setImmersive(false); }, 'close-sheet': () => closeSheet(),
     prev: () => navigate(-1), next: () => navigate(1),
     select: element => select(Number(element.dataset.index)),
     inspect: () => openProduct(current().id),
+    immersive: () => setImmersive(!document.body.classList.contains('is-immersive')),
     gallery: element => moveGallery(Number(element.dataset.direction)),
     'quick-add': () => addToCart(current()),
     'modal-add': () => addToCart(product(state.productView?.id)),
@@ -343,7 +357,9 @@
     if (event.target.id === 'promo-input') { event.target.removeAttribute('aria-invalid'); $('#promo-note').textContent = ''; }
   });
   function trapFocus(container, event) {
-    const focusable = [...container.querySelectorAll('button:not(:disabled), input, textarea, summary, a[href]')].filter(element => element.offsetParent !== null);
+    const selector = 'button:not(:disabled), input, textarea, summary, a[href]';
+    const regions = state.sheet ? [$('.header'), container] : [container];
+    const focusable = regions.flatMap(region => [...region.querySelectorAll(selector)]).filter(element => element.offsetParent !== null);
     if (!focusable.length) return;
     const first = focusable[0], last = focusable[focusable.length - 1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
@@ -354,6 +370,8 @@
     if (event.key === 'Tab' && state.sheet) { trapFocus($('.sheet'), event); return; }
     if (event.key === 'Tab' && !$('#rehearsal').hidden) { trapFocus($('#rehearsal'), event); return; }
     if (state.sheet || !$('#rehearsal').hidden) return;
+    if (event.key === 'Escape' && document.body.classList.contains('is-immersive')) { setImmersive(false); return; }
+    if (event.key.toLowerCase() === 'f') { event.preventDefault(); setImmersive(!document.body.classList.contains('is-immersive')); return; }
     if (event.key === 'ArrowRight') { event.preventDefault(); navigate(1); }
     if (event.key === 'ArrowLeft') { event.preventDefault(); navigate(-1); }
   });
@@ -367,8 +385,9 @@
   async function initRail() {
     try {
       const {createRail} = await import('./scene.js');
-      const rail = await createRail({host:$('#scene'), products:state.products, onNavigate:direction => navigate(direction), onError:() => document.body.classList.remove('scene-ready')});
+      const rail = await createRail({host:$('#scene'), products:state.products, onNavigate:direction => navigate(direction), onImmersive:setImmersive, onError:() => { document.body.classList.remove('scene-ready'); document.body.classList.add('scene-fallback'); }});
       state.rail = rail; rail.goTo(state.index, true);
+      rail.setImmersive(document.body.classList.contains('is-immersive'));
       document.body.classList.add('scene-ready');
     } catch (error) {
       document.body.classList.add('scene-fallback');

@@ -25,9 +25,23 @@
   <main class="stage" id="stage">
     <div class="scene" id="scene" aria-hidden="true"></div>
     <img class="scene-poster" id="scene-poster" alt="" width="715" height="580">
+    <div class="scene-veil" aria-hidden="true">
+      <svg class="tracery tracery-left" viewBox="0 0 160 700" fill="none">
+        <path d="M80 700V122M80 184C37 145 39 87 80 34C121 87 123 145 80 184ZM80 210L43 254L80 298L117 254L80 210ZM80 330C35 309 18 357 47 385C68 405 105 389 80 330ZM80 330C125 309 142 357 113 385C92 405 55 389 80 330ZM80 420L52 456L80 492L108 456L80 420ZM80 520C48 543 42 584 80 626C118 584 112 543 80 520ZM25 676H135"/>
+        <path d="M55 700V640M105 700V640M45 150L20 122M115 150L140 122M43 254H15M117 254H145"/>
+      </svg>
+      <svg class="tracery tracery-right" viewBox="0 0 160 700" fill="none">
+        <path d="M80 700V122M80 184C37 145 39 87 80 34C121 87 123 145 80 184ZM80 210L43 254L80 298L117 254L80 210ZM80 330C35 309 18 357 47 385C68 405 105 389 80 330ZM80 330C125 309 142 357 113 385C92 405 55 389 80 330ZM80 420L52 456L80 492L108 456L80 420ZM80 520C48 543 42 584 80 626C118 584 112 543 80 520ZM25 676H135"/>
+        <path d="M55 700V640M105 700V640M45 150L20 122M115 150L140 122M43 254H15M117 254H145"/>
+      </svg>
+    </div>
+    <div class="film-grain" aria-hidden="true"></div>
     <div class="ghost-number" id="ghost-number" aria-hidden="true">453</div>
-    <div class="stage-meta micro"><span id="stage-count">01 / 07</span><span>Коллекция</span></div>
-    <div class="stage-links"><button class="emblem-button" data-action="cipher" aria-label="Ввести семизначное число"><img src="emb_white.svg" alt="" width="24" height="24"></button></div>
+    <div class="stage-meta micro"><span id="stage-count">01 / 07</span><span>Церемония выбора</span></div>
+    <div class="stage-links">
+      <button class="light-toggle micro" data-action="immersive" aria-pressed="false" aria-label="Включить режим света"><i></i><span>Свет</span></button>
+      <button class="emblem-button" data-action="cipher" aria-label="Ввести семизначное число"><img src="emb_white.svg" alt="" width="24" height="24"></button>
+    </div>
 
     <section class="product-caption" aria-live="polite">
       <div class="micro muted" id="product-category"></div>
@@ -43,7 +57,7 @@
     </div>
 
     <nav class="rail-nav" id="rail-nav" aria-label="Выбор вещи на рейле"></nav>
-    <div class="gesture-hint micro">Листайте коллекцию <span>←&nbsp;&nbsp;→</span></div>
+    <div class="gesture-hint micro">Листайте · удерживайте вещь для света <span>←&nbsp;&nbsp;→</span></div>
   </main>
 
   <div id="sheet-root"></div>
