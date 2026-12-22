@@ -44,14 +44,12 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
   const loader = new THREE.TextureLoader();
   const [chainTexture, ...textures] = await Promise.all([
     loader.loadAsync('assets/silver-chain.webp'),
-    ...products.map(item => loader.loadAsync(`alpha/${item.id}.webp`))
+    ...products.map(item => loader.loadAsync(`alpha/${item.id}.png`))
   ]);
   chainTexture.colorSpace = THREE.SRGBColorSpace;
   chainTexture.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
-  const chainRatio = chainTexture.image.width / chainTexture.image.height;
   const chainSettings = {
-    1:{x:.67,bottom:.98}, 2:{x:.67,bottom:.98}, 3:{x:.62,bottom:.95},
-    4:{x:.48,bottom:1.12}, 5:{x:.46,bottom:.78}, 6:{x:.52,bottom:1.35}, 7:{x:.63,bottom:.88}
+    1:{x:.67}, 2:{x:.67}, 3:{x:.62}, 4:{x:.48}, 5:{x:.46}, 6:{x:.52}, 7:{x:.63}
   };
   const groups = textures.map((texture, index) => {
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -68,7 +66,7 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
     const material = new THREE.MeshBasicMaterial({map:texture, transparent:true, alphaTest:.008, side:THREE.DoubleSide, toneMapped:false, depthWrite:false});
     const group = new THREE.Group();
     const item = new THREE.Mesh(geometry, material);
-    item.position.set(0, .15, 0);
+    item.position.set(0, isMitt ? .48 : .15, 0);
     item.renderOrder = 2;
     group.add(item);
     const reflection = new THREE.Mesh(geometry, reflectionMaterial(texture));
@@ -77,15 +75,14 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
     reflection.renderOrder = 1;
     group.add(reflection);
     const baseScale = products[index].id === 6 ? 1.9 : products[index].id === 5 ? 1.05 : 1.16;
-    const setting = chainSettings[products[index].id] || {x:.6,bottom:.95};
+    const setting = chainSettings[products[index].id] || {x:.6};
     const chainMaterial = new THREE.MeshBasicMaterial({map:chainTexture, transparent:true, alphaTest:.01, side:THREE.DoubleSide, toneMapped:false, depthWrite:false});
     [-1, 1].forEach(sign => {
-      const topY = 1.9, bottomY = setting.bottom;
-      const bottomX = sign * setting.x, topX = bottomX * .62;
+      const topY = 1.9, bottomY = .98;
       const chainHeight = (topY - bottomY) / baseScale;
-      const chain = new THREE.Mesh(new THREE.PlaneGeometry(chainHeight * chainRatio, chainHeight), chainMaterial);
-      chain.position.set((bottomX + topX) / (2 * baseScale), (topY + bottomY) / (2 * baseScale), .14);
-      chain.rotation.z = Math.atan2(bottomX - topX, topY - bottomY);
+      const chainWidth = .11 / baseScale;
+      const chain = new THREE.Mesh(new THREE.PlaneGeometry(chainWidth, chainHeight), chainMaterial);
+      chain.position.set(sign * setting.x / baseScale, (topY + bottomY) / (2 * baseScale), .14);
       chain.renderOrder = 4;
       group.add(chain);
     });

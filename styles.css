@@ -69,7 +69,7 @@ svg { display: block; }
 .metal-column-left { left: -36px; }
 .metal-column-right { right: -36px; transform: scaleX(-1); }
 .metal-crest { position: absolute; left: 50%; bottom: 19%; width: 110%; max-width: none; opacity: .1; transform: translateX(-50%); }
-.light-well { position: absolute; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 39%, oklch(0.98 0 0 / 84%), transparent 48%), linear-gradient(180deg, transparent 55%, oklch(0 0 0 / 48%) 76%, oklch(0 0 0 / 94%) 100%); }
+.light-well { position: absolute; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 39%, oklch(0.98 0 0 / 84%), transparent 48%), linear-gradient(180deg, transparent 55%, oklch(0 0 0 / 48%) 76%, oklch(0 0 0 / 94%) 100%); }
 .rail-window { position: absolute; z-index: 2; left: 0; right: 0; top: max(94px, calc(env(safe-area-inset-top) + 82px)); height: 44vw; overflow: hidden; pointer-events: none; }
 .rail-track { position: absolute; left: -25vw; top: 0; width: max-content; transform: translate3d(0,0,0); will-change: transform; }
 .rail-track img { display: block; width: auto; max-width: none; height: 44vw; filter: drop-shadow(0 10px 12px oklch(0 0 0 / 65%)); }

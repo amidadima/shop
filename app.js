@@ -38,7 +38,7 @@
   const goods = () => state.cart.reduce((sum, item) => sum + product(item.id).price * item.qty, 0);
   const findPromo = code => code ? (state.settings.promos || []).find(item => norm(item.code) === norm(code)) : null;
   const current = () => state.products[state.index];
-  const photos = item => (item.imgs && item.imgs.length ? item.imgs : [`images/${item.id}.jpg`]).map(src => src.replace(/\.jpg$/, '.webp'));
+  const photos = item => item.id === 6 ? [`alpha/${item.id}.png`] : (item.imgs && item.imgs.length ? item.imgs : [`images/${item.id}.jpg`]);
   const plural = (value, forms) => {
     const mod100 = value % 100, mod10 = value % 10;
     if (mod100 >= 11 && mod100 <= 14) return forms[2];
@@ -79,7 +79,7 @@
     $('#product-name').textContent = item.name;
     $('#product-price').textContent = money(item.price);
     $('#stage-count').textContent = `${String(state.index + 1).padStart(2, '0')} / ${String(state.products.length).padStart(2, '0')}`;
-    $('#scene-poster').src = `alpha/${item.id}.webp`;
+    $('#scene-poster').src = `alpha/${item.id}.png`;
     document.body.classList.toggle('mitt-active', item.id === 5);
     if (!state.rail) updateRailParallax(state.index);
     state.rail?.goTo(state.index, immediate);
@@ -227,7 +227,7 @@
     showSheet(`<div class="sheet-kicker micro">В корзине — ${totalCount} ${plural(totalCount, ['вещь','вещи','вещей'])}</div><h2 class="sheet-title">Корзина</h2>
       <div class="cart-list">${state.cart.map(entry => {
         const item = product(entry.id); const key = esc(keyOf(entry));
-        return `<article class="cart-item"><div class="cart-image"><img src="alpha/${item.id}.webp" alt="${esc(item.name)}"></div><div class="cart-info"><h3>${esc(item.name)}</h3><span class="cart-price">${money(item.price * entry.qty)}</span><small>Размер ${esc(entry.size)}</small><div class="cart-item-footer"><div class="qty"><button data-action="minus" data-key="${key}" aria-label="${entry.qty === 1 ? 'Удалить одну вещь' : 'Уменьшить количество'}">−</button><span aria-label="Количество">${entry.qty}</span><button data-action="plus" data-key="${key}" aria-label="Увеличить количество" ${entry.qty >= 20 ? 'disabled' : ''}>+</button></div><button class="remove-item" data-action="remove" data-key="${key}">Удалить</button></div></div></article>`;
+        return `<article class="cart-item"><div class="cart-image"><img src="alpha/${item.id}.png" alt="${esc(item.name)}"></div><div class="cart-info"><h3>${esc(item.name)}</h3><span class="cart-price">${money(item.price * entry.qty)}</span><small>Размер ${esc(entry.size)}</small><div class="cart-item-footer"><div class="qty"><button data-action="minus" data-key="${key}" aria-label="${entry.qty === 1 ? 'Удалить одну вещь' : 'Уменьшить количество'}">−</button><span aria-label="Количество">${entry.qty}</span><button data-action="plus" data-key="${key}" aria-label="Увеличить количество" ${entry.qty >= 20 ? 'disabled' : ''}>+</button></div><button class="remove-item" data-action="remove" data-key="${key}">Удалить</button></div></div></article>`;
       }).join('')}</div>
       <div class="sheet-section shipping-note" id="cart-shipping">${shippingHtml(calculation)}</div>
       <div class="sheet-section" id="cart-promo">${promoHtml(calculation)}</div>
