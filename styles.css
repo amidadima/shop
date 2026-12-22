@@ -69,10 +69,10 @@ svg { display: block; }
 .metal-column-left { left: -36px; }
 .metal-column-right { right: -36px; transform: scaleX(-1); }
 .metal-crest { position: absolute; left: 50%; bottom: 19%; width: 110%; max-width: none; opacity: .1; transform: translateX(-50%); }
-.light-well { position: absolute; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 39%, oklch(0.98 0 0 / 19%), transparent 38%), linear-gradient(180deg, transparent 55%, oklch(0 0 0 / 48%) 76%, oklch(0 0 0 / 94%) 100%); }
-.rail-window { position: absolute; z-index: 2; left: 0; right: 0; top: max(94px, calc(env(safe-area-inset-top) + 82px)); height: 46vw; overflow: hidden; pointer-events: none; }
-.rail-track { position: absolute; left: -120vw; top: 0; display: flex; width: max-content; transform: translate3d(0,0,0); will-change: transform; }
-.rail-track img { flex: 0 0 100vw; width: 100vw; max-width: none; height: auto; filter: drop-shadow(0 10px 12px oklch(0 0 0 / 65%)); }
+.light-well { position: absolute; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 39%, oklch(0.98 0 0 / 45%), transparent 43%), linear-gradient(180deg, transparent 55%, oklch(0 0 0 / 48%) 76%, oklch(0 0 0 / 94%) 100%); }
+.rail-window { position: absolute; z-index: 2; left: 0; right: 0; top: max(94px, calc(env(safe-area-inset-top) + 82px)); height: 44vw; overflow: hidden; pointer-events: none; }
+.rail-track { position: absolute; left: -25vw; top: 0; width: max-content; transform: translate3d(0,0,0); will-change: transform; }
+.rail-track img { display: block; width: auto; max-width: none; height: 44vw; filter: drop-shadow(0 10px 12px oklch(0 0 0 / 65%)); }
 .film-grain { position: absolute; z-index: 4; inset: 0; pointer-events: none; opacity: .035; mix-blend-mode: soft-light; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E"); }
 .stage-meta { position: absolute; z-index: 5; left: 20px; right: 20px; top: max(78px, calc(env(safe-area-inset-top) + 68px)); display: flex; justify-content: space-between; color: var(--paper-1); font: 400 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
 .stage-meta span:first-child { color: var(--white); font-variant-numeric: tabular-nums; }

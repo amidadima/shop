@@ -158,7 +158,7 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
       data.material.opacity = Math.max(0, 1 - distance * .72);
       data.reflection.material.uniforms.strength.value = Math.max(0, .1 - distance * .065 + pull * .025 * active);
     });
-    glow.material.opacity = .56 + pull * .08;
+    glow.material.opacity = .76 + pull * .08;
     renderer.render(scene, camera);
     dirty = false;
   }
