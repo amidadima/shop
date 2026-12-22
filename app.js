@@ -89,31 +89,28 @@
   }
   function navigate(direction) { select(state.index + direction); }
 
-  function setImmersive(enabled) {
-    document.body.classList.toggle('is-immersive', enabled);
-    const button = $('[data-action="immersive"]');
-    if (button) {
-      button.setAttribute('aria-pressed', String(enabled));
-      button.setAttribute('aria-label', enabled ? 'Выйти из режима света' : 'Включить режим света');
-      const label = button.querySelector('span');
-      if (label) label.textContent = enabled ? 'Вернуться' : 'Свет';
-    }
-    state.rail?.setImmersive?.(enabled);
+  function setPull(value) {
+    const amount = Math.max(0, Math.min(1, Number(value) || 0));
+    document.body.style.setProperty('--pull', amount.toFixed(3));
+    document.body.classList.toggle('is-pulling', amount > .02);
+    const hint = $('.inspect-button small');
+    if (hint) hint.textContent = amount > .62 ? 'Отпустите, чтобы осмотреть' : 'Потяните вещь вверх';
   }
   function closeSheet(restoreFocus = true) {
     $('#sheet-root').innerHTML = '';
     state.sheet = null;
     state.productView = null;
     document.body.classList.remove('sheet-open');
+    setPull(0);
     if (restoreFocus && state.previousFocus?.isConnected) state.previousFocus.focus();
   }
   function showSheet(content, type = '') {
-    setImmersive(false);
+    setPull(0);
     state.previousFocus = document.activeElement;
     state.sheet = type;
     document.body.classList.add('sheet-open');
     const label = type === 'product-sheet' ? 'Карточка вещи' : type === 'checkout-sheet' ? 'Оформление заказа' : type === 'cart-sheet' ? 'Корзина' : '1401041';
-    $('#sheet-root').innerHTML = `<div class="sheet-backdrop ${type === 'product-sheet' ? 'product-backdrop' : ''}"><section class="sheet ${type}" role="dialog" aria-modal="true" aria-label="${label}"><button class="sheet-close" data-action="close-sheet" aria-label="Закрыть окно">×</button>${content}</section></div>`;
+    $('#sheet-root').innerHTML = `<div class="sheet-backdrop ${type === 'product-sheet' ? 'product-backdrop' : ''}"><section class="sheet ${type}" role="dialog" aria-modal="true" aria-label="${label}"><img class="sheet-metal" src="assets/silver-crest.webp" alt="" aria-hidden="true"><button class="sheet-close" data-action="close-sheet" aria-label="Закрыть окно">×</button>${content}</section></div>`;
     $('.sheet-close').focus();
   }
 
@@ -127,8 +124,8 @@
     const fromPrice = paidDelivery.length ? Math.min(...paidDelivery.map(option => option.price)) : 0;
     const shippingLine = state.settings.freeShipFrom ? `Доставка от ${money(fromPrice)} · бесплатно от ${money(state.settings.freeShipFrom)}` : 'Способ и стоимость доставки — при оформлении';
     const sizeLabel = item.sizes.length === 1 && item.sizes[0] === 'ONE' ? 'Единый размер' : 'Выберите размер';
-    showSheet(`<div class="product-layout"><div class="product-gallery"><div class="gallery-track" id="gallery-track">${gallery.map((src, index) => `<div class="gallery-photo"><img class="gallery-aura" src="${esc(src)}" alt="" aria-hidden="true"><img class="gallery-image" src="${esc(src)}" alt="${esc(item.name)}, фотография ${index + 1}" width="1024" height="1024"></div>`).join('')}</div><div class="gallery-controls"><span class="gallery-count" id="gallery-count">01 / ${String(gallery.length).padStart(2, '0')}</span>${gallery.length > 1 ? `<div class="gallery-arrows"><button data-action="gallery" data-direction="-1" aria-label="Предыдущая фотография">←</button><button data-action="gallery" data-direction="1" aria-label="Следующая фотография">→</button></div>` : ''}</div><div class="gallery-caption micro">Полная фотография · без кадрирования</div></div>
-      <div class="product-info"><div class="sheet-kicker micro">Объект осмотра / ${String(item.id).padStart(2, '0')}</div><div class="product-heading"><h2>${esc(item.name)}</h2><span class="price">${money(item.price)}</span></div><p class="product-description">${esc(item.desc)}</p>
+    showSheet(`<div class="product-layout"><div class="product-gallery"><div class="gallery-track" id="gallery-track">${gallery.map((src, index) => `<div class="gallery-photo"><img class="gallery-aura" src="${esc(src)}" alt="" aria-hidden="true"><img class="gallery-image" src="${esc(src)}" alt="${esc(item.name)}, фотография ${index + 1}" width="1024" height="1024"></div>`).join('')}</div><div class="gallery-controls"><span class="gallery-count" id="gallery-count">01 / ${String(gallery.length).padStart(2, '0')}</span>${gallery.length > 1 ? `<div class="gallery-arrows"><button data-action="gallery" data-direction="-1" aria-label="Предыдущая фотография">←</button><button data-action="gallery" data-direction="1" aria-label="Следующая фотография">→</button></div>` : ''}</div><div class="gallery-caption micro">1401041 / Осмотр</div></div>
+      <div class="product-info"><div class="sheet-kicker micro">Снято с рейла / ${esc(item.name)}</div><div class="product-heading"><h2>${esc(item.name)}</h2><span class="price">${money(item.price)}</span></div><p class="product-description">${esc(item.desc)}</p>
       <div class="sheet-section"><span class="micro">${sizeLabel}</span><div class="option-row">${item.sizes.map(size => `<button class="option" data-action="size" data-value="${esc(size)}" aria-pressed="${size === item.sizes[0]}">${esc(size)}</button>`).join('')}</div></div>
       <p class="shipping-line">${esc(shippingLine)}</p>
       <div class="sheet-section">${info.delivery ? `<details class="details"><summary>Доставка</summary><p>${esc(info.delivery)}</p></details>` : ''}${info.returns ? `<details class="details"><summary>Возврат и обмен</summary><p>${esc(info.returns)}</p></details>` : ''}</div></div></div>
@@ -259,7 +256,7 @@
   }
 
   function openAbout() {
-    showSheet(`<div class="sheet-kicker micro">1401041 / как устроен магазин</div><h2 class="sheet-title">Репетиция первого шага</h2><p class="sheet-copy">Перед настоящим заказом можно пройти его репетицию. Это короткий сценарий с объектом 000: вы выбираете вещь, проверяете заказ и подтверждаете его — без контактов, оплаты и передачи данных.</p><div class="about-steps"><div><span>01</span><p><b>Листайте рейл.</b><br>Свайп, колесо мыши или стрелки переключают вещи.</p></div><div><span>02</span><p><b>Осмотрите вещь.</b><br>В карточке — фотографии, описание и размер.</p></div><div><span>03</span><p><b>Оформите заказ.</b><br>Корзина сохранит выбор. Оплата — только после нашего подтверждения.</p></div></div><button class="button primary wide sheet-section" data-action="rehearsal-again">Пройти репетицию</button><p class="form-note">Репетиция доступна в любой момент и не меняет содержимое корзины.</p>`, 'about-sheet');
+    showSheet(`<div class="sheet-kicker micro">1401041 / как устроен магазин</div><h2 class="sheet-title">Репетиция первого шага</h2><p class="sheet-copy">Здесь можно сначала пройти заказ без последствий. Объект 000 существует только для репетиции: никаких контактов, оплаты и отправки данных.</p><div class="about-steps"><div><span>01</span><p><b>Листайте рейл.</b><br>Проведите по вещи влево или вправо, чтобы выбрать другую.</p></div><div><span>02</span><p><b>Снимите её с рейла.</b><br>Потяните вверх или нажмите «Снять с рейла». Внутри — фотографии, описание и размер.</p></div><div><span>03</span><p><b>Оформите заказ.</b><br>Корзина сохранит выбор. Оплата — только после нашего подтверждения.</p></div></div><button class="button primary wide sheet-section" data-action="rehearsal-again">Пройти репетицию</button><button class="button secondary wide sheet-section" data-action="info">Доставка и возврат</button><p class="form-note">Репетиция доступна в любой момент и не меняет содержимое корзины.</p>`, 'about-sheet');
   }
 
   let cipher = '';
@@ -289,7 +286,7 @@
       {kicker:'Репетиция завершена', title:'Теперь —<br><em>настоящий шаг.</em>', text:'Дальше — коллекция. Осмотрите вещи, добавьте нужную в корзину и оформите заказ, когда будете готовы.', action:'Перейти к коллекции'}
     ];
     const item = steps[step];
-    return `<div class="rh-shell"><header class="rh-header"><img src="logo_white.svg" alt="1401041"><button class="text-button micro" data-action="rehearsal-skip">К коллекции</button></header><div class="rh-main"><div class="rh-copy"><div class="micro muted">${item.kicker}</div><h1>${item.title}</h1><p>${item.text}</p>${item.receipt ? '<div class="rh-receipt"><div><span>Объект</span><b>000 · пробный</b></div><div><span>Количество</span><b>1</b></div><div><span>Доставка</span><b>Не требуется</b></div><div><span>Итого</span><b>0 ₽</b></div></div>' : ''}<div class="rh-actions"><button class="button primary" data-action="${step === 3 ? 'rehearsal-finish' : 'rehearsal-next'}" data-step="${step}">${item.action}<span>→</span></button></div></div><div class="rh-visual" aria-hidden="true"><div class="rh-rail"></div><div class="rh-carriage step-${step}" style="--step:${step}"><div class="rh-wheels"></div><div class="rh-wire"></div><div class="rh-object"><small>ОБЪЕКТ</small>000</div></div></div></div><footer class="rh-footer micro"><span>0${step + 1} / 04</span><span>Пробный заказ · без оплаты и передачи данных</span></footer></div>`;
+    return `<div class="rh-shell"><header class="rh-header"><img src="logo_white.svg" alt="1401041"><button class="text-button micro" data-action="rehearsal-skip">К коллекции</button></header><div class="rh-main"><div class="rh-copy"><div class="micro muted">${item.kicker}</div><h1>${item.title}</h1><p>${item.text}</p>${item.receipt ? '<div class="rh-receipt"><div><span>Объект</span><b>000 · пробный</b></div><div><span>Количество</span><b>1</b></div><div><span>Доставка</span><b>Не требуется</b></div><div><span>Итого</span><b>0 ₽</b></div></div>' : ''}<div class="rh-actions"><button class="button primary" data-action="${step === 3 ? 'rehearsal-finish' : 'rehearsal-next'}" data-step="${step}">${item.action}<span>→</span></button></div></div><div class="rh-visual" aria-hidden="true"><img class="rh-metal" src="assets/silver-rail.webp" alt=""><div class="rh-carriage step-${step}"><div class="rh-object"><small>ОБЪЕКТ</small>000</div></div></div></div><footer class="rh-footer micro"><span>0${step + 1} / 04</span><span>Пробный заказ · без оплаты и передачи данных</span></footer></div>`;
   }
   function showRehearsal(step = 0) {
     const layer = $('#rehearsal');
@@ -310,11 +307,10 @@
   }
 
   const actions = {
-    home: () => { closeSheet(); setImmersive(false); }, 'close-sheet': () => closeSheet(),
+    home: () => closeSheet(), 'close-sheet': () => closeSheet(),
     prev: () => navigate(-1), next: () => navigate(1),
     select: element => select(Number(element.dataset.index)),
     inspect: () => openProduct(current().id),
-    immersive: () => setImmersive(!document.body.classList.contains('is-immersive')),
     gallery: element => moveGallery(Number(element.dataset.direction)),
     'quick-add': () => addToCart(current()),
     'modal-add': () => addToCart(product(state.productView?.id)),
@@ -370,8 +366,8 @@
     if (event.key === 'Tab' && state.sheet) { trapFocus($('.sheet'), event); return; }
     if (event.key === 'Tab' && !$('#rehearsal').hidden) { trapFocus($('#rehearsal'), event); return; }
     if (state.sheet || !$('#rehearsal').hidden) return;
-    if (event.key === 'Escape' && document.body.classList.contains('is-immersive')) { setImmersive(false); return; }
-    if (event.key.toLowerCase() === 'f') { event.preventDefault(); setImmersive(!document.body.classList.contains('is-immersive')); return; }
+    if (event.key === 'Escape') { setPull(0); return; }
+    if (event.key === 'ArrowUp') { event.preventDefault(); openProduct(current().id); return; }
     if (event.key === 'ArrowRight') { event.preventDefault(); navigate(1); }
     if (event.key === 'ArrowLeft') { event.preventDefault(); navigate(-1); }
   });
@@ -385,9 +381,8 @@
   async function initRail() {
     try {
       const {createRail} = await import('./scene.js');
-      const rail = await createRail({host:$('#scene'), products:state.products, onNavigate:direction => navigate(direction), onImmersive:setImmersive, onError:() => { document.body.classList.remove('scene-ready'); document.body.classList.add('scene-fallback'); }});
+      const rail = await createRail({host:$('#scene'), products:state.products, onNavigate:direction => navigate(direction), onInspect:() => openProduct(current().id), onPull:setPull, onError:() => { document.body.classList.remove('scene-ready'); document.body.classList.add('scene-fallback'); }});
       state.rail = rail; rail.goTo(state.index, true);
-      rail.setImmersive(document.body.classList.contains('is-immersive'));
       document.body.classList.add('scene-ready');
     } catch (error) {
       document.body.classList.add('scene-fallback');
