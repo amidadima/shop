@@ -62,7 +62,7 @@ export async function createRail({host, products, onNavigate, onError}) {
   scene.add(glow);
 
   const loader = new THREE.TextureLoader();
-  const textures = await Promise.all(products.map(item => loader.loadAsync(window.PRODUCT_IMAGES[item.id])));
+  const textures = await Promise.all(products.map(item => loader.loadAsync(`alpha/${item.id}.png`)));
   const mobile = () => host.clientWidth < 700;
   const groups = textures.map((texture, index) => {
     texture.colorSpace = THREE.SRGBColorSpace;

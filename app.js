@@ -74,7 +74,7 @@
     $('#product-price').textContent = money(item.price);
     $('#stage-count').textContent = `${String(state.index + 1).padStart(2, '0')} / ${String(state.products.length).padStart(2, '0')}`;
     $('#ghost-number').textContent = item.name.split(' ')[0];
-    $('#scene-poster').src = `${window.PRODUCT_IMAGES[item.id]}`;
+    $('#scene-poster').src = `${`alpha/${item.id}.png`}`;
     $$('#rail-nav button').forEach((button, buttonIndex) => button.setAttribute('aria-current', String(buttonIndex === state.index)));
     state.rail?.goTo(state.index, immediate);
     haptic();
@@ -147,7 +147,7 @@
     showSheet(`<div class="sheet-kicker micro">${String(count()).padStart(2, '0')} / сохранено на этом устройстве</div><h2 class="sheet-title">Выбранное</h2>
       <div class="cart-list">${state.cart.map(entry => {
         const item = product(entry.id); const key = esc(keyOf(entry));
-        return `<article class="cart-item"><div class="cart-image"><img src="${window.PRODUCT_IMAGES[item.id]}" alt="${esc(item.name)}"></div><div class="cart-info"><h3>${esc(item.name)}</h3><small>${esc(entry.size)} / ${esc(entry.color || 'чёрный')}</small><div class="qty"><button data-action="minus" data-key="${key}" aria-label="Уменьшить количество">−</button><span>${entry.qty}</span><button data-action="plus" data-key="${key}" aria-label="Увеличить количество">+</button></div></div><span class="cart-price">${money(item.price * entry.qty)}</span><button class="remove-item" data-action="remove" data-key="${key}">Удалить</button></article>`;
+        return `<article class="cart-item"><div class="cart-image"><img src="${`alpha/${item.id}.png`}" alt="${esc(item.name)}"></div><div class="cart-info"><h3>${esc(item.name)}</h3><small>${esc(entry.size)} / ${esc(entry.color || 'чёрный')}</small><div class="qty"><button data-action="minus" data-key="${key}" aria-label="Уменьшить количество">−</button><span>${entry.qty}</span><button data-action="plus" data-key="${key}" aria-label="Увеличить количество">+</button></div></div><span class="cart-price">${money(item.price * entry.qty)}</span><button class="remove-item" data-action="remove" data-key="${key}">Удалить</button></article>`;
       }).join('')}</div>
       ${calculation.threshold ? `<div class="sheet-section"><span class="micro">${remaining ? `До бесплатной доставки ${money(remaining)}` : 'Доставка за наш счёт'}</span><div class="shipping-progress"><i style="width:${Math.min(100, calculation.subtotal / calculation.threshold * 100)}%"></i></div></div>` : ''}
       <div class="sheet-section">${calculation.promo ? `<div class="promo-form"><div><span class="micro">${esc(calculation.promo.label || 'Промокод')} · ${calculation.promo.percent > 0 ? '+' : '−'}${Math.abs(calculation.promo.percent)}%</span><div class="promo-note">Код применён.</div></div><button class="text-button micro" data-action="promo-off">Удалить</button></div>` : `<form class="promo-form" id="promo-form"><div class="field" style="margin-top:0"><label for="promo-input">Промокод</label><input class="input" id="promo-input" autocomplete="off"></div><button class="button secondary" type="submit">Применить</button></form><div class="promo-note" id="promo-note" aria-live="polite"></div>`}</div>
