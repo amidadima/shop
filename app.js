@@ -94,7 +94,7 @@
     document.body.style.setProperty('--pull', amount.toFixed(3));
     document.body.classList.toggle('is-pulling', amount > .02);
     const hint = $('.inspect-button small');
-    if (hint) hint.textContent = amount > .62 ? 'Отпустите, чтобы осмотреть' : 'Потяните вещь вверх';
+    if (hint) hint.textContent = amount > .62 ? 'Отпустите, чтобы осмотреть' : 'Потяните вещь вниз';
   }
   function closeSheet(restoreFocus = true) {
     $('#sheet-root').innerHTML = '';
@@ -256,7 +256,7 @@
   }
 
   function openAbout() {
-    showSheet(`<div class="sheet-kicker micro">1401041 / как устроен магазин</div><h2 class="sheet-title">Репетиция первого шага</h2><p class="sheet-copy">Здесь можно сначала пройти заказ без последствий. Объект 000 существует только для репетиции: никаких контактов, оплаты и отправки данных.</p><div class="about-steps"><div><span>01</span><p><b>Листайте рейл.</b><br>Проведите по вещи влево или вправо, чтобы выбрать другую.</p></div><div><span>02</span><p><b>Снимите её с рейла.</b><br>Потяните вверх или нажмите «Снять с рейла». Внутри — фотографии, описание и размер.</p></div><div><span>03</span><p><b>Оформите заказ.</b><br>Корзина сохранит выбор. Оплата — только после нашего подтверждения.</p></div></div><button class="button primary wide sheet-section" data-action="rehearsal-again">Пройти репетицию</button><button class="button secondary wide sheet-section" data-action="info">Доставка и возврат</button><p class="form-note">Репетиция доступна в любой момент и не меняет содержимое корзины.</p>`, 'about-sheet');
+    showSheet(`<div class="sheet-kicker micro">1401041 / как устроен магазин</div><h2 class="sheet-title">Репетиция первого шага</h2><p class="sheet-copy">Здесь можно сначала пройти заказ без последствий. Объект 000 существует только для репетиции: никаких контактов, оплаты и отправки данных.</p><div class="about-steps"><div><span>01</span><p><b>Листайте рейл.</b><br>Проведите по вещи влево или вправо, чтобы выбрать другую.</p></div><div><span>02</span><p><b>Снимите её с рейла.</b><br>Потяните вниз или нажмите «Снять с рейла». Внутри — фотографии, описание и размер.</p></div><div><span>03</span><p><b>Оформите заказ.</b><br>Корзина сохранит выбор. Оплата — только после нашего подтверждения.</p></div></div><button class="button primary wide sheet-section" data-action="rehearsal-again">Пройти репетицию</button><button class="button secondary wide sheet-section" data-action="info">Доставка и возврат</button><p class="form-note">Репетиция доступна в любой момент и не меняет содержимое корзины.</p>`, 'about-sheet');
   }
 
   let cipher = '';
@@ -367,7 +367,7 @@
     if (event.key === 'Tab' && !$('#rehearsal').hidden) { trapFocus($('#rehearsal'), event); return; }
     if (state.sheet || !$('#rehearsal').hidden) return;
     if (event.key === 'Escape') { setPull(0); return; }
-    if (event.key === 'ArrowUp') { event.preventDefault(); openProduct(current().id); return; }
+    if (event.key === 'ArrowDown') { event.preventDefault(); openProduct(current().id); return; }
     if (event.key === 'ArrowRight') { event.preventDefault(); navigate(1); }
     if (event.key === 'ArrowLeft') { event.preventDefault(); navigate(-1); }
   });

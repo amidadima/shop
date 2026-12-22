@@ -107,8 +107,8 @@ svg { display: block; }
 .scene-poster { position: absolute; z-index: 1; left: 50%; top: 38%; width: 100%; height: 55%; object-fit: contain; transform: translate(-50%, -50%); opacity: .96; filter: contrast(1.08); transition: opacity .24s; }
 .mitt-active .scene-poster { width: 80%; height: 44%; }
 .scene-ready .scene-poster { opacity: 0; pointer-events: none; }
-.metal-atmosphere { position: absolute; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; perspective: 800px; }
-.metal-rail { position: absolute; left: -7%; top: max(102px, calc(env(safe-area-inset-top) + 92px)); width: 114%; max-width: none; opacity: .92; filter: drop-shadow(0 12px 16px oklch(0 0 0 / 70%)) contrast(1.12); transform: rotateX(-5deg); transform-origin: center top; }
+.metal-atmosphere { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; perspective: 800px; }
+.metal-rail { position: absolute; z-index: 3; left: -7%; top: max(102px, calc(env(safe-area-inset-top) + 92px)); width: 114%; max-width: none; opacity: .92; pointer-events: none; filter: drop-shadow(0 12px 16px oklch(0 0 0 / 70%)) contrast(1.12); transform: rotateX(-5deg); transform-origin: center top; }
 .metal-column { position: absolute; top: 23%; width: 105px; height: 52%; object-fit: contain; opacity: .48; filter: drop-shadow(0 0 16px oklch(0.98 0 0 / 10%)); }
 .metal-column-left { left: -38px; }
 .metal-column-right { right: -38px; transform: scaleX(-1); }
@@ -144,11 +144,12 @@ svg { display: block; }
 .inspect-button > small { font: 500 8px var(--mono); letter-spacing: .06em; text-transform: uppercase; opacity: .62; }
 .pull-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ink-0); transform: scaleX(var(--pull)); transform-origin: left; }
 .is-pulling .product-caption { transform: translateY(calc(var(--pull) * 10px)); opacity: calc(1 - var(--pull) * .35); }
-.rail-nav { position: absolute; z-index: 9; right: 2px; top: 32%; display: flex; flex-direction: column; }
-.rail-nav button { position: relative; width: 44px; height: 40px; display: grid; place-items: center; color: oklch(0.97 0 0 / 42%); font: 400 9px var(--mono); font-variant-numeric: tabular-nums; transition: color .18s, transform .18s; }
-.rail-nav button::before { content: ''; position: absolute; z-index: -1; inset: 5px 3px; border: 1px solid transparent; border-radius: 12px; background: transparent; backdrop-filter: blur(0); transition: background .18s, border-color .18s, backdrop-filter .18s; }
-.rail-nav button[aria-current="true"] { color: var(--white); transform: translateX(-3px); }
-.rail-nav button[aria-current="true"]::before { border-color: var(--line); background: oklch(0.98 0 0 / 11%); backdrop-filter: blur(14px); }
+.rail-nav { position: absolute; z-index: 9; left: 50%; bottom: max(206px, calc(env(safe-area-inset-bottom) + 198px)); display: flex; flex-direction: row; transform: translateX(-50%); }
+.rail-nav::before { content: ''; position: absolute; z-index: -2; left: 22px; right: 22px; top: 50%; height: 1px; background: var(--line-soft); }
+.rail-nav button { position: relative; width: 44px; height: 44px; display: grid; place-items: center; color: oklch(0.97 0 0 / 52%); font: 400 9px var(--mono); font-variant-numeric: tabular-nums; transition: color .18s, transform .18s; }
+.rail-nav button::before { content: ''; position: absolute; z-index: -1; inset: 5px 3px; border: 1px solid transparent; border-radius: 12px; background: oklch(0.09 0 0 / 34%); backdrop-filter: blur(8px); transition: background .18s, border-color .18s, backdrop-filter .18s; }
+.rail-nav button[aria-current="true"] { color: var(--white); }
+.rail-nav button[aria-current="true"]::before { border-color: var(--line); background: oklch(0.98 0 0 / 13%); backdrop-filter: blur(16px); }
 .toast { position: fixed; z-index: 120; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); width: calc(100% - 32px); max-width: 420px; padding: 14px 18px; border-radius: 18px; color: var(--white); font-size: 13px; text-align: center; opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .2s, transform .2s; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
