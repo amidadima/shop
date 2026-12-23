@@ -124,8 +124,8 @@
     sheet.addEventListener('touchstart', event => {
       const touch = event.touches[0];
       if (!touch) return;
-      const edge = sheet.getBoundingClientRect().left + 32;
-      gesture = touch.clientX <= edge ? {x:touch.clientX, y:touch.clientY, horizontal:false} : null;
+      const edge = sheet.getBoundingClientRect().right - 36;
+      gesture = touch.clientX >= edge ? {x:touch.clientX, y:touch.clientY, horizontal:false} : null;
     }, {passive:true});
     sheet.addEventListener('touchmove', event => {
       if (!gesture) return;
@@ -133,9 +133,9 @@
       if (!touch) return;
       const dx = touch.clientX - gesture.x, dy = touch.clientY - gesture.y;
       if (!gesture.horizontal && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { gesture = null; return; }
-      if (dx > 8 && dx > Math.abs(dy) * 1.2) gesture.horizontal = true;
+      if (dx < -8 && Math.abs(dx) > Math.abs(dy) * 1.2) gesture.horizontal = true;
       if (gesture.horizontal) event.preventDefault();
-    }, {passive:false});
+    }, {passive:false, capture:true});
     sheet.addEventListener('touchend', event => {
       if (!gesture) return;
       const currentGesture = gesture;
@@ -143,7 +143,7 @@
       const touch = event.changedTouches[0];
       if (!touch) return;
       const dx = touch.clientX - currentGesture.x, dy = touch.clientY - currentGesture.y;
-      if (currentGesture.horizontal && dx >= 64 && dx > Math.abs(dy) * 1.35) { haptic(); closeSheet(); }
+      if (currentGesture.horizontal && dx <= -64 && Math.abs(dx) > Math.abs(dy) * 1.35) { haptic(); closeSheet(); }
     }, {passive:true});
     sheet.addEventListener('touchcancel', () => { gesture = null; }, {passive:true});
   }
@@ -256,7 +256,7 @@
     showSheet(`<div class="sheet-kicker micro">В корзине — ${totalCount} ${plural(totalCount, ['вещь','вещи','вещей'])}</div><h2 class="sheet-title">Корзина</h2>
       <div class="cart-list">${state.cart.map(entry => {
         const item = product(entry.id); const key = esc(keyOf(entry));
-        return `<article class="cart-item"><div class="cart-image"><img src="alpha/${item.id}.png" alt="${esc(item.name)}"></div><div class="cart-info"><h3>${esc(item.name)}</h3><span class="cart-price">${money(item.price * entry.qty)}</span><small>Размер ${esc(entry.size)}</small><div class="cart-item-footer"><div class="qty"><button data-action="minus" data-key="${key}" aria-label="${entry.qty === 1 ? 'Удалить одну вещь' : 'Уменьшить количество'}">−</button><span aria-label="Количество">${entry.qty}</span><button data-action="plus" data-key="${key}" aria-label="Увеличить количество" ${entry.qty >= 20 ? 'disabled' : ''}>+</button></div><button class="remove-item" data-action="remove" data-key="${key}">Удалить</button></div></div></article>`;
+        return `<article class="cart-item"><div class="cart-image"><button class="cart-product-link" data-action="product" data-id="${item.id}" aria-label="Осмотреть ${esc(item.name)}"><img src="alpha/${item.id}.png" alt="${esc(item.name)}"></button></div><div class="cart-info"><h3><button class="cart-product-link cart-product-name" data-action="product" data-id="${item.id}">${esc(item.name)}</button></h3><span class="cart-price">${money(item.price * entry.qty)}</span><small>Размер ${esc(entry.size)}</small><div class="cart-item-footer"><div class="qty"><button data-action="minus" data-key="${key}" aria-label="${entry.qty === 1 ? 'Удалить одну вещь' : 'Уменьшить количество'}">−</button><span aria-label="Количество">${entry.qty}</span><button data-action="plus" data-key="${key}" aria-label="Увеличить количество" ${entry.qty >= 20 ? 'disabled' : ''}>+</button></div><button class="remove-item" data-action="remove" data-key="${key}">Удалить</button></div></div></article>`;
       }).join('')}</div>
       <div class="sheet-section shipping-note" id="cart-shipping">${shippingHtml(calculation)}</div>
       <div class="sheet-section" id="cart-promo">${promoHtml(calculation)}</div>
@@ -382,6 +382,7 @@
     home:() => closeSheet(), 'close-sheet':() => closeSheet(),
     prev:() => navigate(-1), next:() => navigate(1),
     inspect:() => openProduct(current().id),
+    product:element => { const index = state.products.findIndex(item => item.id === Number(element.dataset.id)); if (index < 0) return; select(index, true); openProduct(state.products[index].id); haptic(); },
     gallery:element => moveGallery(Number(element.dataset.direction)),
     'quick-add':() => addToCart(current()),
     'modal-add':() => addToCart(product(state.productView?.id)),
