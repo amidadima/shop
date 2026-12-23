@@ -464,7 +464,7 @@
     if (event.key === 'Tab' && !$('#rehearsal').hidden) { trapFocus($('#rehearsal'), event); return; }
     if (state.sheet || !$('#rehearsal').hidden) return;
     if (event.key === 'Escape') { setPull(0); return; }
-    if (event.key === 'ArrowDown') { event.preventDefault(); openProduct(current().id); return; }
+    if (event.key === 'ArrowUp') { event.preventDefault(); openProduct(current().id); return; }
     if (event.key === 'ArrowRight') { event.preventDefault(); navigate(1); }
     if (event.key === 'ArrowLeft') { event.preventDefault(); navigate(-1); }
   });

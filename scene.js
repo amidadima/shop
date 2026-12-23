@@ -128,11 +128,11 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
     if (!gesture) return;
     const dx = event.clientX - gesture.x;
     const dy = event.clientY - gesture.y;
-    if (dy > 0 && Math.abs(dy) > Math.abs(dx) * .8) {
-      targetPull = Math.min(1, dy / 108);
+    if (dy < 0 && Math.abs(dy) > Math.abs(dx) * .8) {
+      targetPull = Math.min(1, -dy / 108);
       onPull?.(targetPull);
       dirty = true;
-    } else if (Math.abs(dx) > Math.abs(dy)) {
+    } else if (Math.abs(dx) > Math.abs(dy) || dy > 0) {
       targetPull = 0;
       onPull?.(0);
       dirty = true;
@@ -141,7 +141,7 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
   function releaseGesture(event, cancelled = false) {
     if (!gesture) return;
     const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
-    const shouldInspect = !cancelled && (targetPull > .45 || (dy > 52 && Math.abs(dy) > Math.abs(dx)) || Math.hypot(dx, dy) < 8);
+    const shouldInspect = !cancelled && (targetPull > .45 || (dy < -52 && Math.abs(dy) > Math.abs(dx)) || Math.hypot(dx, dy) < 8);
     if (!cancelled && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.15) onNavigate(dx < 0 ? 1 : -1);
     gesture = null;
     targetPull = 0;
@@ -184,7 +184,7 @@ export async function createRail({host, products, onNavigate, onInspect, onPull,
       const delta = index - position;
       const distance = Math.abs(delta);
       const active = Math.max(0, 1 - distance);
-      group.position.set(delta * spacing, pull * .44 * active, -Math.min(distance, 2) * .28);
+      group.position.set(delta * spacing, -pull * .44 * active, -Math.min(distance, 2) * .28);
       const data = group.userData;
       group.scale.setScalar(data.baseScale * (1 - Math.min(distance, 1.5) * .065 + pull * .025 * active));
       group.visible = distance < 1.75;

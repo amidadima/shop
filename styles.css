@@ -89,11 +89,11 @@ svg { display: block; }
 .nav-button { width: 44px; height: 54px; display: grid; place-items: center; color: var(--paper-1); pointer-events: auto; transition: color .18s, transform .15s; }
 .nav-button:active { color: var(--white); transform: scale(.9); }
 .nav-button svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.25; }
-.is-pulling .product-caption { transform: translateY(calc(var(--pull) * 8px)); opacity: calc(1 - var(--pull) * .25); }
+.is-pulling .product-caption { transform: translateY(calc(var(--pull) * -8px)); opacity: calc(1 - var(--pull) * .25); }
 .gesture-hint { position: absolute; z-index: 8; left: 50%; bottom: max(178px, calc(env(safe-area-inset-bottom) + 170px)); display: flex; align-items: center; gap: 10px; padding: 9px 12px; color: var(--white); background: oklch(0.08 0 0 / 72%); font: 500 10px var(--mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; opacity: 0; transform: translate(-50%, 8px); pointer-events: none; transition: opacity .22s, transform .22s; }
 .gesture-hint.visible { opacity: 1; transform: translate(-50%, 0); }
-.gesture-hint svg { width: 18px; height: 26px; stroke: currentColor; stroke-width: 1.4; animation: hint-drop 1.1s var(--ease) 2; }
-@keyframes hint-drop { 0%, 100% { transform: translateY(-3px); opacity: .45; } 50% { transform: translateY(4px); opacity: 1; } }
+.gesture-hint svg { width: 18px; height: 26px; stroke: currentColor; stroke-width: 1.4; animation: hint-rise 1.1s var(--ease) 2; }
+@keyframes hint-rise { 0%, 100% { transform: translateY(3px); opacity: .45; } 50% { transform: translateY(-4px); opacity: 1; } }
 .toast { position: fixed; z-index: 120; left: 50%; top: max(70px, calc(env(safe-area-inset-top) + 62px)); width: calc(100% - 40px); max-width: 420px; padding: 13px 16px; border: 1px solid var(--line); color: var(--white); background: oklch(0.12 0 0 / 96%); font-size: 13px; text-align: center; opacity: 0; transform: translate(-50%, -10px); pointer-events: none; transition: opacity .2s, transform .2s; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
