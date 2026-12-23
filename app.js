@@ -159,19 +159,45 @@
     if (type === 'product-sheet' || type === 'cart-sheet') attachBackSwipe($('.sheet'));
     $('.sheet-close').focus({preventScroll:true});
   }
-  function refreshCart() {
-    const sheet = $('.sheet');
-    const active = document.activeElement;
-    const top = sheet?.scrollTop || 0;
-    const action = active?.dataset.action;
-    const key = active?.dataset.key;
-    openCart();
-    const nextSheet = $('.sheet');
-    if (nextSheet) nextSheet.scrollTop = top;
-    if (action) {
-      const candidate = $$(`[data-action="${action}"]`).find(element => !key || element.dataset.key === key);
-      candidate?.focus({preventScroll:true});
+  function updateCartTotals() {
+    if (state.sheet !== 'cart-sheet') return;
+    const calculation = calculate();
+    const totalCount = count();
+    const kicker = $('.cart-sheet > .sheet-kicker');
+    const summary = $('#cart-summary');
+    const shipping = $('#cart-shipping');
+    if (kicker) kicker.textContent = `В корзине — ${totalCount} ${plural(totalCount, ['вещь','вещи','вещей'])}`;
+    if (summary) summary.innerHTML = summaryHtml(calculation);
+    if (shipping) shipping.innerHTML = shippingHtml(calculation);
+  }
+  function syncCartEntry(key) {
+    if (state.sheet !== 'cart-sheet') return;
+    if (!state.cart.length) { openCart(); return; }
+    const entry = state.cart.find(cartItem => keyOf(cartItem) === key);
+    const article = $$('.cart-item').find(element => element.dataset.cartKey === key);
+    if (article && entry) {
+      const item = product(entry.id);
+      article.querySelector('.qty span').textContent = entry.qty;
+      article.querySelector('.cart-price').textContent = money(item.price * entry.qty);
+      article.querySelector('[data-action="plus"]').disabled = entry.qty >= 20;
+      article.querySelector('[data-action="minus"]').setAttribute('aria-label', entry.qty === 1 ? 'Удалить одну вещь' : 'Уменьшить количество');
+    } else if (article) {
+      article.remove();
+      $('.cart-item button, [data-action="checkout"]')?.focus({preventScroll:true});
     }
+    updateCartTotals();
+  }
+  function changeCartQuantity(element, delta) {
+    const key = element.dataset.key;
+    const entry = state.cart.find(cartItem => keyOf(cartItem) === key);
+    if (!entry) return;
+    entry.qty = Math.min(20, entry.qty + delta);
+    if (entry.qty <= 0) state.cart = state.cart.filter(cartItem => cartItem !== entry);
+    save('cart', state.cart); updateBadge(); syncCartEntry(key);
+  }
+  function removeCartEntry(key) {
+    state.cart = state.cart.filter(entry => keyOf(entry) !== key);
+    save('cart', state.cart); updateBadge(); syncCartEntry(key);
   }
 
   function openProduct(id) {
@@ -256,7 +282,7 @@
     showSheet(`<div class="sheet-kicker micro">В корзине — ${totalCount} ${plural(totalCount, ['вещь','вещи','вещей'])}</div><h2 class="sheet-title">Корзина</h2>
       <div class="cart-list">${state.cart.map(entry => {
         const item = product(entry.id); const key = esc(keyOf(entry));
-        return `<article class="cart-item"><div class="cart-image"><button class="cart-product-link" data-action="product" data-id="${item.id}" aria-label="Осмотреть ${esc(item.name)}"><img src="alpha/${item.id}.png" alt="${esc(item.name)}"></button></div><div class="cart-info"><h3><button class="cart-product-link cart-product-name" data-action="product" data-id="${item.id}">${esc(item.name)}</button></h3><span class="cart-price">${money(item.price * entry.qty)}</span><small>Размер ${esc(entry.size)}</small><div class="cart-item-footer"><div class="qty"><button data-action="minus" data-key="${key}" aria-label="${entry.qty === 1 ? 'Удалить одну вещь' : 'Уменьшить количество'}">−</button><span aria-label="Количество">${entry.qty}</span><button data-action="plus" data-key="${key}" aria-label="Увеличить количество" ${entry.qty >= 20 ? 'disabled' : ''}>+</button></div><button class="remove-item" data-action="remove" data-key="${key}">Удалить</button></div></div></article>`;
+        return `<article class="cart-item" data-cart-key="${key}"><div class="cart-image"><button class="cart-product-link" data-action="product" data-id="${item.id}" aria-label="Осмотреть ${esc(item.name)}"><img src="alpha/${item.id}.png" alt="${esc(item.name)}"></button></div><div class="cart-info"><h3><button class="cart-product-link cart-product-name" data-action="product" data-id="${item.id}">${esc(item.name)}</button></h3><span class="cart-price">${money(item.price * entry.qty)}</span><small>Размер ${esc(entry.size)}</small><div class="cart-item-footer"><div class="qty"><button data-action="minus" data-key="${key}" aria-label="${entry.qty === 1 ? 'Удалить одну вещь' : 'Уменьшить количество'}">−</button><span aria-label="Количество">${entry.qty}</span><button data-action="plus" data-key="${key}" aria-label="Увеличить количество" ${entry.qty >= 20 ? 'disabled' : ''}>+</button></div><button class="remove-item" data-action="remove" data-key="${key}">Удалить</button></div></div></article>`;
       }).join('')}</div>
       <div class="sheet-section shipping-note" id="cart-shipping">${shippingHtml(calculation)}</div>
       <div class="sheet-section" id="cart-promo">${promoHtml(calculation)}</div>
@@ -388,9 +414,9 @@
     'modal-add':() => addToCart(product(state.productView?.id)),
     size:element => { if (state.productView) state.productView.size = element.dataset.value; $$('.option').forEach(button => button.setAttribute('aria-pressed', String(button === element))); haptic(); },
     cart:() => openCart(),
-    plus:element => { const item = state.cart.find(entry => keyOf(entry) === element.dataset.key); if (item) item.qty = Math.min(20, item.qty + 1); save('cart', state.cart); updateBadge(); refreshCart(); },
-    minus:element => { const item = state.cart.find(entry => keyOf(entry) === element.dataset.key); if (item) { item.qty -= 1; if (item.qty <= 0) state.cart = state.cart.filter(entry => entry !== item); } save('cart', state.cart); updateBadge(); refreshCart(); },
-    remove:element => { state.cart = state.cart.filter(entry => keyOf(entry) !== element.dataset.key); save('cart', state.cart); updateBadge(); refreshCart(); },
+    plus:element => changeCartQuantity(element, 1),
+    minus:element => changeCartQuantity(element, -1),
+    remove:element => removeCartEntry(element.dataset.key),
     'promo-off':() => { state.promo = ''; save('promo', ''); updateCartAfterPromo(); $('#promo-input')?.focus({preventScroll:true}); },
     checkout:() => openCheckout(),
     delivery:element => { state.delivery = element.dataset.id; save('delivery', state.delivery); haptic(); syncCheckout(); },
