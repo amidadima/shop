@@ -119,6 +119,34 @@
     setPull(0);
     if (restoreFocus && state.previousFocus?.isConnected) state.previousFocus.focus({preventScroll:true});
   }
+  function attachBackSwipe(sheet) {
+    let gesture = null;
+    sheet.addEventListener('touchstart', event => {
+      const touch = event.touches[0];
+      if (!touch) return;
+      const edge = sheet.getBoundingClientRect().left + 32;
+      gesture = touch.clientX <= edge ? {x:touch.clientX, y:touch.clientY, horizontal:false} : null;
+    }, {passive:true});
+    sheet.addEventListener('touchmove', event => {
+      if (!gesture) return;
+      const touch = event.touches[0];
+      if (!touch) return;
+      const dx = touch.clientX - gesture.x, dy = touch.clientY - gesture.y;
+      if (!gesture.horizontal && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { gesture = null; return; }
+      if (dx > 8 && dx > Math.abs(dy) * 1.2) gesture.horizontal = true;
+      if (gesture.horizontal) event.preventDefault();
+    }, {passive:false});
+    sheet.addEventListener('touchend', event => {
+      if (!gesture) return;
+      const currentGesture = gesture;
+      gesture = null;
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      const dx = touch.clientX - currentGesture.x, dy = touch.clientY - currentGesture.y;
+      if (currentGesture.horizontal && dx >= 64 && dx > Math.abs(dy) * 1.35) { haptic(); closeSheet(); }
+    }, {passive:true});
+    sheet.addEventListener('touchcancel', () => { gesture = null; }, {passive:true});
+  }
   function showSheet(content, type = '') {
     hideGestureHint();
     setPull(0);
@@ -128,6 +156,7 @@
     $('#stage').inert = true;
     const label = type === 'product-sheet' ? 'Карточка вещи' : type === 'checkout-sheet' ? 'Оформление заказа' : type === 'cart-sheet' ? 'Корзина' : '1401041';
     $('#sheet-root').innerHTML = `<div class="sheet-backdrop"><section class="sheet ${type}" role="dialog" aria-modal="true" aria-label="${label}"><button class="sheet-close" data-action="close-sheet">← К рейлу</button>${content}</section></div>`;
+    if (type === 'product-sheet' || type === 'cart-sheet') attachBackSwipe($('.sheet'));
     $('.sheet-close').focus({preventScroll:true});
   }
   function refreshCart() {
